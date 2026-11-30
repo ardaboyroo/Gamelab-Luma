@@ -2249,9 +2249,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4b3ed28524de18543841e8ac2a5e5120, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  switchScene: {fileID: 0}
   _standardUI: {fileID: 1737982310}
   _menuUI: {fileID: 520569730}
   _chrEditUI: {fileID: 2146290005}
+  _quipLayout: {fileID: 9197481963319205126, guid: 7b64a96abf74a634e99a3a12157411e0, type: 3}
+  _emojiLayout: {fileID: 9197481963319205126, guid: d165e4866f33d41418fd006fce642927, type: 3}
   _dog: {fileID: 498083990}
   _click:
     Guid:
@@ -2267,6 +2270,7 @@ MonoBehaviour:
       Data3: 0
       Data4: 0
     Path: 
+  _joystick: {fileID: 0}
 --- !u!1 &668065025
 GameObject:
   m_ObjectHideFlags: 0

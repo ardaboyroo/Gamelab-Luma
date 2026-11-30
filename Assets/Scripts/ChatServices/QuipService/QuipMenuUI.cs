@@ -23,13 +23,13 @@ namespace Luma.QuipService
         public static bool IsAnyVisible => visibleMenuCount > 0;
 
         // A separate document is created for each MenuUI, including menus in other scenes.
-        public static QuipMenuUI Create(Transform parent, UIDocument menuDocument)
+        public static QuipMenuUI Create(Transform parent, UIDocument menuDocument,
+            VisualTreeAsset layout, VisualTreeAsset emojiLayout)
         {
-            var layout = Resources.Load<VisualTreeAsset>("QuipService/QuipMenu");
             var catalog = Resources.Load<QuipCatalog>("QuipService/QuipCatalog");
-            if (layout == null || catalog == null)
+            if (layout == null || emojiLayout == null || catalog == null)
             {
-                Debug.LogError("Quip menu layout or catalog is missing.");
+                Debug.LogError("Quip/emoji menu layout or catalog is missing.");
                 return null;
             }
 
@@ -42,7 +42,7 @@ namespace Luma.QuipService
             document.visualTreeAsset = layout;
             var controller = go.AddComponent<QuipMenuUI>();
             controller.catalog = catalog;
-            go.AddComponent<EmojiMenuUI>();
+            go.AddComponent<EmojiMenuUI>().Layout = emojiLayout;
             go.SetActive(true);
             return controller;
         }
@@ -82,7 +82,8 @@ namespace Luma.QuipService
 
         public void Hide()
         {
-            if (document != null) document.rootVisualElement.style.display = DisplayStyle.None;
+            if (document != null && document.rootVisualElement != null)
+                document.rootVisualElement.style.display = DisplayStyle.None;
             if (IsVisible) visibleMenuCount--;
             IsVisible = false;
         }

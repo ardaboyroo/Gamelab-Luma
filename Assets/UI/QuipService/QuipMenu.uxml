@@ -1,6 +1,6 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
     <Style src="QuipMenu.uss" />
-    <Style src="../../../EmojiService/Resources/EmojiService/EmojiPanel.uss" />
+    <Style src="../EmojiService/EmojiPanel.uss" />
     <ui:VisualElement class="quip-overlay">
         <ui:VisualElement class="quip-card">
             <ui:Label text="Berichten" class="quip-title" />

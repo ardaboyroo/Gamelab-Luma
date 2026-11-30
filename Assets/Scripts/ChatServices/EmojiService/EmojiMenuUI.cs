@@ -9,6 +9,7 @@ namespace Luma.EmojiService
     public sealed class EmojiMenuUI : MonoBehaviour
     {
         [SerializeField] private EmojiCatalog catalog;
+        [field: SerializeField] public VisualTreeAsset Layout { get; set; }
         private VisualElement panel;
         private ScrollView list;
         private Label empty;
@@ -21,8 +22,7 @@ namespace Luma.EmojiService
             var root = GetComponent<UIDocument>().rootVisualElement;
             panel = root.Q<VisualElement>("emoji-panel");
             if (panel == null) return;
-            var layout = Resources.Load<VisualTreeAsset>("EmojiService/EmojiPanel");
-            if (layout != null) layout.CloneTree(panel);
+            if (Layout != null) Layout.CloneTree(panel);
             list = panel.Q<ScrollView>("emoji-list");
             empty = panel.Q<Label>("emoji-empty");
             if (catalog == null) catalog = Resources.Load<EmojiCatalog>("EmojiService/EmojiCatalog");

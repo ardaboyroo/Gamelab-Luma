@@ -12,6 +12,8 @@ public class MenuUI : MonoBehaviour
     [SerializeField] private UIDocument _standardUI;
     [SerializeField] private UIDocument _menuUI;
     [SerializeField] private UIDocument _chrEditUI;
+    [SerializeField] private VisualTreeAsset _quipLayout;
+    [SerializeField] private VisualTreeAsset _emojiLayout;
     private QuipMenuUI _quipUI;
 
     [SerializeField] private GuideDogBehaviour _dog;
@@ -223,7 +225,7 @@ public class MenuUI : MonoBehaviour
     {
         if (_quipUI == null)
         {
-            _quipUI = QuipMenuUI.Create(transform, _standardUI);
+            _quipUI = QuipMenuUI.Create(transform, _standardUI, _quipLayout, _emojiLayout);
             if (_quipUI == null) return;
             _quipUI.BackRequested += ReturnFromQuips;
         }

@@ -1087,6 +1087,8 @@ MonoBehaviour:
   showHouseButtonsIn: 0000000005000000
   walkOnlyButtonNames:
   - btn-exit-house
+  pauseHouseCameraInAvatarEditor: 1
+  rescanInterval: 0.5
 --- !u!4 &506611834
 Transform:
   m_ObjectHideFlags: 0
@@ -2455,6 +2457,8 @@ MonoBehaviour:
   _standardUI: {fileID: 1857184492}
   _menuUI: {fileID: 1896737338}
   _chrEditUI: {fileID: 353885847}
+  _quipLayout: {fileID: 9197481963319205126, guid: 7b64a96abf74a634e99a3a12157411e0, type: 3}
+  _emojiLayout: {fileID: 9197481963319205126, guid: d165e4866f33d41418fd006fce642927, type: 3}
   _dog: {fileID: 0}
   _click:
     Guid:
@@ -2470,6 +2474,7 @@ MonoBehaviour:
       Data3: 0
       Data4: 0
     Path: 
+  _joystick: {fileID: 0}
 --- !u!1001 &1577737020
 PrefabInstance:
   m_ObjectHideFlags: 0
