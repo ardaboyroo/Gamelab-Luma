@@ -2,6 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.UIElements;
 using FMODUnity;
+using Luma.QuipService;
 
 public class MenuUI : MonoBehaviour
 {
@@ -11,6 +12,7 @@ public class MenuUI : MonoBehaviour
     [SerializeField] private UIDocument _standardUI;
     [SerializeField] private UIDocument _menuUI;
     [SerializeField] private UIDocument _chrEditUI;
+    private QuipMenuUI _quipUI;
 
     [SerializeField] private GuideDogBehaviour _dog;
 
@@ -32,6 +34,7 @@ public class MenuUI : MonoBehaviour
 
     // The state manager we subscribed to, so we can unsubscribe when this scene unloads.
     private PlayerStateManager _stateManager;
+    [SerializeField] private FloatingJoystick _joystick;
 
     private void Awake()
     {
@@ -42,6 +45,7 @@ public class MenuUI : MonoBehaviour
 
     private void OnDestroy()
     {
+        if (_quipUI != null) _quipUI.BackRequested -= ReturnFromQuips;
         PlayerService.OnPlayerRegistered -= HandlePlayerRegistered;
 
         if (!ReferenceEquals(_stateManager, null))
@@ -76,9 +80,14 @@ public class MenuUI : MonoBehaviour
 
     private void HandleStateChanged(PlayerStates states)
     {
+        if (_quipUI != null && _quipUI.IsVisible) _quipUI.Hide();
         var standardRoot = _standardUI.rootVisualElement;
         var menuRoot = _menuUI.rootVisualElement;
         var chrEditRoot = _chrEditUI.rootVisualElement;
+        var quipButton = standardRoot.Q<Button>("quip-btn");
+        if (quipButton != null)
+            quipButton.style.display = states == PlayerStates.HouseEditState
+                ? DisplayStyle.None : DisplayStyle.Flex;
         switch (states)
         {
             case PlayerStates.StandardState:
@@ -133,6 +142,7 @@ public class MenuUI : MonoBehaviour
     private void ShowUI()
     {
         _standardActive = true;
+        if (_joystick != null) _joystick.EnableJoystick();
         if (_standardUI == null) return;
         var root = _standardUI.rootVisualElement;
         root.style.display = DisplayStyle.Flex;
@@ -141,17 +151,28 @@ public class MenuUI : MonoBehaviour
         var skateboardBTN = root.Q<Button>("SkateboardButton");
 
         menuBTN.clicked += ChangeToMenuState;
+        var quips = root.Q<Button>("quip-btn");
+        if (quips != null)
+        {
+            // Leave room above the house's furniture-edit button without moving the world HUD.
+            if (FindAnyObjectByType<HouseUIController>() != null)
+                quips.style.bottom = 300;
+            quips.clicked += ShowQuips;
+        }
         skateboardBTN.clicked += _localPlr.GetComponent<WorldMovement>().ToggleSkateBoard;
     }
 
     private void HideUI()
     {
         _standardActive = false;
+        if (_joystick != null) _joystick.DisableJoystick();
         if (_standardUI == null) return;
         var root = _standardUI.rootVisualElement;
         var skateboardBTN = root.Q<Button>("SkateboardButton");
 
         root.Q<Button>("menu-btn").clicked -= ChangeToMenuState;
+        var quips = root.Q<Button>("quip-btn");
+        if (quips != null) quips.clicked -= ShowQuips;
         skateboardBTN.clicked -= _localPlr.GetComponent<WorldMovement>().ToggleSkateBoard;
 
         root.style.display = DisplayStyle.None;
@@ -188,7 +209,7 @@ public class MenuUI : MonoBehaviour
 
         root.Q<Button>("back-btn").clicked -= ChangeToStandardState;
         //root.Q<Button>("profile-btn").clicked -= ;
-        //root.Q<Button>("audio-btn").clicked -= ;
+        root.Q<Button>("audio-btn").clicked -= SwitchToHouseScene;
         root.Q<Button>("chr-btn").clicked -= ChangeToCharacterEditState;
 
         root.style.display = DisplayStyle.None;
@@ -196,6 +217,25 @@ public class MenuUI : MonoBehaviour
         //PlayerStateMachine.Instance.ChangeState(PlayerStateMachine.Instance.GetState<StandardPlayerState>());
 
         //PlayClick();
+    }
+
+    private void ShowQuips()
+    {
+        if (_quipUI == null)
+        {
+            _quipUI = QuipMenuUI.Create(transform, _standardUI);
+            if (_quipUI == null) return;
+            _quipUI.BackRequested += ReturnFromQuips;
+        }
+
+        HideUI();
+        _quipUI.Show();
+    }
+
+    private void ReturnFromQuips()
+    {
+        _quipUI.Hide();
+        ShowUI();
     }
 
     private void CharacterEditShowUI()
