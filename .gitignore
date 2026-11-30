@@ -117,3 +117,7 @@ InitTestScene*.unity*
 fmod_editor.log
 Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Fallback.asset
 Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Fallback.asset.meta
+Assets/Plugins/Adobe/Substance3DForUnity/Connector/Library/Plugins/sbsario_connector.dll
+Assets/Plugins/Adobe/Substance3DForUnity/Runtime/Plugins/sbsario.dll
+Assets/Plugins/Adobe/Substance3DForUnity/Runtime/Plugins/substance_d3d11pc_blend.dll
+Assets/Plugins/Adobe/Substance3DForUnity/Runtime/Plugins/substance_linker.dll
