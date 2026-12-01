@@ -276,6 +276,7 @@ MonoBehaviour:
       Data3: 0
       Data4: 0
     Path: 
+  _joystick: {fileID: 0}
 --- !u!4 &196422843
 Transform:
   m_ObjectHideFlags: 0
