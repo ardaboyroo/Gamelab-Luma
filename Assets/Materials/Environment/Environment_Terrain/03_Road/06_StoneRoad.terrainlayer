@@ -6,11 +6,11 @@ TerrainLayer:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: 03_Road
-  m_DiffuseTexture: {fileID: 2800000, guid: 15edbf60cb3a52a46a8faa7b0b8a1a8e, type: 3}
-  m_NormalMapTexture: {fileID: 2800000, guid: 207439e28a7c225439f134025d2f5fab, type: 3}
-  m_MaskMapTexture: {fileID: 2800000, guid: 9cb7d450c2be4614891854e8ec72d4bd, type: 3}
-  m_TileSize: {x: 35, y: 20}
+  m_Name: 06_StoneRoad
+  m_DiffuseTexture: {fileID: 2800000, guid: 63d86dadbf73f6d4a928ae9ccac4abf0, type: 3}
+  m_NormalMapTexture: {fileID: 2800000, guid: 92b9dd30d327aa142ab1d7c793b328bf, type: 3}
+  m_MaskMapTexture: {fileID: 2800000, guid: 1d7495a7aa5e67341876af901b99114b, type: 3}
+  m_TileSize: {x: 20, y: 20}
   m_TileOffset: {x: 0, y: 0}
   m_Specular: {r: 0, g: 0, b: 0, a: 0}
   m_Metallic: 0
@@ -19,5 +19,5 @@ TerrainLayer:
   m_DiffuseRemapMin: {x: 0, y: 0, z: 0, w: 0}
   m_DiffuseRemapMax: {x: 1, y: 1, z: 1, w: 1}
   m_MaskMapRemapMin: {x: 0, y: 0, z: 0, w: 0}
-  m_MaskMapRemapMax: {x: 1, y: 1, z: 1, w: 1}
+  m_MaskMapRemapMax: {x: 0, y: 1, z: 1, w: 0}
   m_SmoothnessSource: 1
