@@ -1,0 +1,23 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="Minimap.uss" />
+    <ui:VisualElement name="minimap-screen" class="minimap-screen">
+        <ui:VisualElement class="minimap-card">
+            <ui:VisualElement class="minimap-header">
+                <ui:Label text="Kaart" class="minimap-title" />
+                <ui:Button name="minimap-close-btn" text="Sluiten" class="minimap-close" />
+            </ui:VisualElement>
+            <ui:Label text="N = Noord" class="minimap-north" />
+            <ui:VisualElement name="minimap-host" class="minimap-host">
+                <ui:VisualElement name="minimap-frame" class="minimap-frame">
+                    <ui:Image name="minimap-image" picking-mode="Ignore" class="minimap-image" />
+                    <ui:VisualElement name="minimap-player" picking-mode="Ignore" class="minimap-player" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="minimap-legend">
+                <ui:VisualElement class="minimap-legend-dot" />
+                <ui:Label text="Jij bent hier" />
+            </ui:VisualElement>
+            <ui:Label name="minimap-status" class="minimap-status" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
