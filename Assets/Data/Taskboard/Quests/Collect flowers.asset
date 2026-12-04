@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 996801c3075a9dd478246d3b34a99509, type: 3}
   m_Name: Collect flowers
   m_EditorClassIdentifier: 
-  questName: 
-  goal: 
-  targetAmount: 1
+  questName: Flower picking
+  goal: Pick 10 flowers and bring them to the taskboard
+  targetAmount: 10
   rewards:
-    gold: 0
-    xp: 0
+    gold: 100
+    xp: 200
