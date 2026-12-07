@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 3578585678274734537}
   - component: {fileID: 6420732135030985108}
   - component: {fileID: 5090521599238230160}
-  m_Layer: 0
+  m_Layer: 9
   m_Name: Big_Tree_Trunk
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -65,7 +65,7 @@ MeshRenderer:
   m_RenderingLayerMask: 2
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 496641703673d884b800769982dea68a, type: 2}
+  - {fileID: 2100000, guid: 57c27d23b2618474cbbab28646fad571, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -102,7 +102,7 @@ MeshCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 5
@@ -118,6 +118,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2561704173091429205}
+  - component: {fileID: 7395764968587916528}
   m_Layer: 0
   m_Name: PF_Environment_Folliage_OakTreeMainHub
   m_TagString: Untagged
@@ -142,6 +143,27 @@ Transform:
   - {fileID: 20900930582747392}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &7395764968587916528
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3696312012253974582}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 230.93758, y: 550.18365, z: 228.98938}
+  m_Center: {x: -10.23159, y: 274.59177, z: -3.344524}
 --- !u!1 &9023163164725080213
 GameObject:
   m_ObjectHideFlags: 0
@@ -153,7 +175,8 @@ GameObject:
   - component: {fileID: 20900930582747392}
   - component: {fileID: 2802529534329720530}
   - component: {fileID: 311255639902634185}
-  m_Layer: 0
+  - component: {fileID: 1271797753200046136}
+  m_Layer: 9
   m_Name: OakTree_MainHub_LeaveDeck
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -228,3 +251,24 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &1271797753200046136
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9023163164725080213}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 516.4878, y: 286.84753, z: 465.2092}
+  m_Center: {x: 31.41923, y: -6.2653184, z: -3.7878513}

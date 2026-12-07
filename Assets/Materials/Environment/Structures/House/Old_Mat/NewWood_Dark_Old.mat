@@ -20,7 +20,7 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: NewWood
+  m_Name: NewWood_Dark_Old
   m_Shader: {fileID: 4800000, guid: 933532a4fcc9baf4fa0491de14d08ed7, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
@@ -42,7 +42,7 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BaseMap:
-        m_Texture: {fileID: 2800000, guid: 4f4ff3073cc36cd458b847e6f3c980ac, type: 3}
+        m_Texture: {fileID: 2800000, guid: c3e11cbacec05cc4f81353572cd8d4f7, type: 3}
         m_Scale: {x: 0.2, y: 0.2}
         m_Offset: {x: 0.015, y: 1.6}
     - _BumpMap:
@@ -66,7 +66,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _MainTex:
-        m_Texture: {fileID: 2800000, guid: 4f4ff3073cc36cd458b847e6f3c980ac, type: 3}
+        m_Texture: {fileID: 2800000, guid: c3e11cbacec05cc4f81353572cd8d4f7, type: 3}
         m_Scale: {x: 0.2, y: 0.2}
         m_Offset: {x: 0.015, y: 1.6}
     - _MetallicGlossMap:
