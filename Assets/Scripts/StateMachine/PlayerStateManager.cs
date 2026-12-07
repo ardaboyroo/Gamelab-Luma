@@ -24,7 +24,6 @@ public class PlayerStateManager : MonoBehaviour
 	// which Start runs first. Every Awake runs before any Start, so the first state is never missed.
 	private void Awake()
 	{
-		Debug.Log("mngr");
 		PlayerService.OnPlayerRegistered += HandlePlayerRegistered;
 	}
 

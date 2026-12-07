@@ -17,7 +17,6 @@ public class PlayerService : MonoBehaviour
 
 	private void Awake()
 	{
-		Debug.Log("plrsrv");
 		if (!Instance)
 			Instance = this;
 		else

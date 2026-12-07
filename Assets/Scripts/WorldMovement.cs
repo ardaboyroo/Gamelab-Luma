@@ -195,7 +195,7 @@ public class WorldMovement : MonoBehaviour
 					   (_isSkating ? _skateSpeed : _moveSpeed) *
 					   Time.fixedDeltaTime;
 
-		_rigidbody.MovePosition(_rigidbody.position + move);
+		_rigidbody.linearVelocity = move;
 
 		PlayFootstepIfMoved(move.magnitude);
 	}

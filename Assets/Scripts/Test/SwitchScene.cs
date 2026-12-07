@@ -27,6 +27,7 @@ public class SwitchScene : MonoBehaviour
 		}
 	}
 
+	// FIXME: some logic issue where the same scene is loaded again when trying to switch to the other scene
 	public void DoSwitchScene()
 	{
 		if (!hasSwitched)
