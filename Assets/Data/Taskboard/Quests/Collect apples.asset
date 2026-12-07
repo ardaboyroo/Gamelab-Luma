@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 996801c3075a9dd478246d3b34a99509, type: 3}
   m_Name: Collect apples
   m_EditorClassIdentifier: 
-  questName: Collect 5 apples
-  goal: Gather 5 apples and bring them to the task board.
-  targetAmount: 5
+  questName: Pak 3 appels op
+  goal: Zoek 3 appels in de wereld en pak ze op.
+  targetAmount: 3
   rewards:
     gold: 50
     xp: 100

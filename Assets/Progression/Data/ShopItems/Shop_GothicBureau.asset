@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e9d744a7887e8438ffcf0a26446c35, type: 3}
+  m_Name: Shop_GothicBureau
+  m_EditorClassIdentifier: 
+  id: 
+  displayName: Gothic bureau
+  icon: {fileID: 0}
+  price: 60
+  requiredLevel: 2
+  avatarOption: {fileID: 0}
+  furniture: {fileID: 11400000, guid: 725d9053b52e55f40a727af95b72a14e, type: 2}
+  surface: {fileID: 0}

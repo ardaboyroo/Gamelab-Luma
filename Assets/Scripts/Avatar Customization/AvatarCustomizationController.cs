@@ -107,6 +107,7 @@ namespace Luma.AvatarCustomization
                 foreach (var option in AvatarCustomizationService.Instance.Catalog.GetOptions(category))
                 {
                     if (option == null) continue;
+                    if (Luma.Progression.Shop.IsLocked(option)) continue;   // still has to be bought in the shop
                     var selected = option;
                     var button = new Button(() => Choose(selected)) { name = option.Id, tooltip = option.DisplayName, userData = option };
                     button.AddToClassList("pill"); button.AddToClassList("avatar-option-card");
