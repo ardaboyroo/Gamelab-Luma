@@ -67,7 +67,13 @@ public class FloatingJoystick : MonoBehaviour
         UnbindStateManager();
     }
 
-    private void HandlePlayerRegistered(Player plr, bool isLocalPlayer)
+	private void Start()
+	{
+        // We need this because the canvas behaves weird when it is parented to another object
+		transform.parent.SetParent(null);
+	}
+
+	private void HandlePlayerRegistered(Player plr, bool isLocalPlayer)
     {
         if (!isLocalPlayer || plr == null)
             return;

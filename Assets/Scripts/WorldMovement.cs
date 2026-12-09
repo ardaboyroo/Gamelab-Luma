@@ -137,6 +137,12 @@ public class WorldMovement : MonoBehaviour
 		if (_rigidbody == null)
 			return;
 
+		if (_joystick == null)
+			return;
+
+		if (Camera.main == null)
+			return;
+
 		Vector2 joystickInput = _joystick.Direction;
 
 		// Get camera-relative directions
