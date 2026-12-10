@@ -116,6 +116,7 @@ namespace Luma.Minimap
             marker.style.display = DisplayStyle.None;
             status.text = "Kaart wordt geladen...";
             if (!capture.IsReady) return;
+            FitMap();
             status.text = "Je positie op het moment dat je de kaart opende.";
             if (!hasPlayerPosition) { status.text = "Spelerpositie niet beschikbaar."; return; }
             Vector2 point = capture.WorldToMapPoint(openedPlayerPosition);
@@ -129,11 +130,12 @@ namespace Luma.Minimap
 
         private void FitMap()
         {
-            // Match the square texture exactly; the marker shares this same rectangle.
-            float size = Mathf.Min(mapHost.contentRect.width, mapHost.contentRect.height);
-            if (float.IsNaN(size) || size <= 0) return;
-            mapFrame.style.width = size;
-            mapFrame.style.height = size;
+            // Fit rectangular captures without stretching; the marker shares the image rectangle.
+            float aspect = capture.Texture != null ? (float)capture.Texture.width / capture.Texture.height : 1f;
+            float width = Mathf.Min(mapHost.contentRect.width, mapHost.contentRect.height * aspect);
+            if (float.IsNaN(width) || width <= 0) return;
+            mapFrame.style.width = width;
+            mapFrame.style.height = width / aspect;
         }
 
         private void OnEnable()
