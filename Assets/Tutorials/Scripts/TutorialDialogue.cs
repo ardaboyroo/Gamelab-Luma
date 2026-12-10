@@ -19,6 +19,8 @@ public class TutorialDialogue : MonoBehaviour
     public PlayerStates dialogueState = PlayerStates.DialogueState;
 
     public bool IsOpen { get; private set; }
+    /// True while the text of the current page is still being typed out.
+    public bool IsTyping => IsOpen && !_pageDone;
 
     /// Layer behind the dialogue where the buddy's '!' marker lives.
     public VisualElement MarkerLayer { get { EnsureBound(); return _markerLayer; } }

@@ -35,6 +35,12 @@ public class WorldMovement : MonoBehaviour
 
 	private bool _isActive = false;
 
+	/// True while the player is walking or skating (used for movement sounds).
+	public bool IsMoving { get; private set; }
+	public bool IsSkating => _isSkating;
+	/// Turn off to stop the FMOD footstep event (e.g. when a looping walk sound is used instead).
+	public bool UseFootstepEvent { get; set; } = true;
+
 	// The state manager we subscribed to, so we can unsubscribe when this scene unloads.
 	private PlayerStateManager _stateManager;
 
@@ -162,6 +168,8 @@ public class WorldMovement : MonoBehaviour
 			cameraRight * joystickInput.x +
 			cameraForward * joystickInput.y;
 
+		IsMoving = _isActive && movementDirection.sqrMagnitude >= 0.01f;
+
 		// No joystick input
 		if (movementDirection.sqrMagnitude < 0.01f)
 		{
@@ -254,7 +262,7 @@ public class WorldMovement : MonoBehaviour
 
 		if (_currentStepTracker >= _stepDistance)
 		{
-			if (!_footstepEvent.IsNull)
+			if (UseFootstepEvent && !_footstepEvent.IsNull)
 			{
 				RuntimeManager.PlayOneShot(
 					_footstepEvent,

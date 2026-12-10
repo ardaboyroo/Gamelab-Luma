@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 2790072644303633716}
   - component: {fileID: 5453106047813316480}
   - component: {fileID: 7101166279200719203}
+  - component: {fileID: 8843343758499104932}
   m_Layer: 0
   m_Name: PF_Environment_Structures_TaskBoard
   m_TagString: Untagged
@@ -108,3 +109,17 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1318.9575, y: 1938.6421, z: 187.84853}
   m_Center: {x: 5.7128906, y: 969.32104, z: 0.0000059604645}
+--- !u!114 &8843343758499104932
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 666554435093368324}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d22cd1b474ff4a7b934afb4aaf1eba2a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  interactRange: 25
+  uiPrefab: {fileID: 1695882329667206190, guid: 4368ba24b3c8e56428427a663f3fea5c, type: 3}

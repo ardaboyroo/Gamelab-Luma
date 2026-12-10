@@ -15,12 +15,17 @@ public class HouseBounds : MonoBehaviour
     public float dogMargin = 0.3f;
     [Tooltip("Below this height (world Y) something fell through the floor: put it back on the floor.")]
     public float fallLimit = -0.5f;
+    [Tooltip("The player keeps its open-world size when it walks in, which is far too big for the room. " +
+             "While in the house it gets this scale (same as the test player in this scene); leaving restores it. 0 = don't change.")]
+    public float playerScaleInHouse = 1.25f;
 
     Rigidbody _player;
     Transform _dog;
     float _nextDogSearch;
     Vector3 _min, _max;
     float _floorY;
+    Transform _scaledPlayer;
+    Vector3 _playerScaleBefore;
 
     void Awake()
     {
@@ -33,7 +38,10 @@ public class HouseBounds : MonoBehaviour
     void Find()
     {
         if (_player == null && PlayerService.Instance != null && PlayerService.Instance.LocalPlayer != null)
+        {
             _player = ((Component)PlayerService.Instance.LocalPlayer).GetComponentInChildren<Rigidbody>();
+            ApplyHouseScale(((Component)PlayerService.Instance.LocalPlayer).transform);
+        }
         if (_dog == null && Time.unscaledTime >= _nextDogSearch)
         {
             _nextDogSearch = Time.unscaledTime + 1f;   // no dog in this scene: don't search every physics step
@@ -41,6 +49,24 @@ public class HouseBounds : MonoBehaviour
             if (dog != null) _dog = dog.transform;
         }
     }
+
+    void ApplyHouseScale(Transform player)
+    {
+        if (playerScaleInHouse <= 0f || player == null || player == _scaledPlayer) return;
+        RestorePlayerScale();
+        _scaledPlayer = player;
+        _playerScaleBefore = player.localScale;
+        player.localScale = Vector3.one * playerScaleInHouse;
+    }
+
+    void RestorePlayerScale()
+    {
+        if (_scaledPlayer != null) _scaledPlayer.localScale = _playerScaleBefore;
+        _scaledPlayer = null;
+    }
+
+    // the house scene is unloaded when leaving: give the player its world size back
+    void OnDestroy() => RestorePlayerScale();
 
     bool UpdateRoom()
     {

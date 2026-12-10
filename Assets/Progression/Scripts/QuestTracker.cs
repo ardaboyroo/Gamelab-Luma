@@ -52,6 +52,8 @@ namespace Luma.Progression
             {
                 int saved = PlayerPrefs.GetInt(Key(p.Definition), 0);
                 if (saved > 0) Log.SetProgress(p.Definition, saved);
+                // tasks finished before claiming existed were already paid
+                if (p.IsCompleted && autoClaimRewards) SetClaimed(p.Definition);
             }
             Log.ProgressChanged += OnProgressChanged;
             Log.QuestCompleted += OnQuestCompleted;
@@ -98,13 +100,66 @@ namespace Luma.Progression
 
         void OnQuestCompleted(QuestProgress p)
         {
+            PickupPopup.Instance?.ShowMessage(string.Format(completedFormat, Name(p.Definition)));
+            if (autoClaimRewards) Claim(p);
+            Changed?.Invoke();
+        }
+
+        // ---------- claiming rewards ----------
+        [Tooltip("On: a finished task pays its reward straight away. Off: the reward waits until it is claimed (e.g. 'Claim all' on the taskboard).")]
+        public bool autoClaimRewards = true;
+
+        const string ClaimedPrefix = "luma_quest_claimed_";
+        static string ClaimedKey(QuestDefinition q) => ClaimedPrefix + q.name;
+        static void SetClaimed(QuestDefinition q) { PlayerPrefs.SetInt(ClaimedKey(q), 1); PlayerPrefs.Save(); }
+
+        public static bool IsClaimed(QuestDefinition q) => q != null && PlayerPrefs.GetInt(ClaimedKey(q), 0) == 1;
+        public static bool CanClaim(QuestProgress p) => p != null && p.IsCompleted && !IsClaimed(p.Definition);
+
+        /// Pays the reward of a finished task once. Returns false if there was nothing to claim.
+        public bool Claim(QuestProgress p)
+        {
+            if (!CanClaim(p)) return false;
             var q = p.Definition;
-            PickupPopup.Instance?.ShowMessage(string.Format(completedFormat, Name(q)));
+            SetClaimed(q);
             if (q.Rewards.Gold > 0 || q.Rewards.XP > 0)
                 PickupPopup.Instance?.ShowMessage(string.Format(rewardFormat, q.Rewards.Gold, q.Rewards.XP));
             PlayerProgress.AddGold(q.Rewards.Gold);
             PlayerProgress.AddXp(q.Rewards.XP);
             Changed?.Invoke();
+            return true;
+        }
+
+        /// Claims every finished, unclaimed task. Returns how many were claimed.
+        public int ClaimAll()
+        {
+            int n = 0;
+            if (Log == null) return 0;
+            foreach (var p in Log.Quests) if (Claim(p)) n++;
+            return n;
+        }
+
+        public int ClaimableCount
+        {
+            get
+            {
+                int n = 0;
+                if (Log != null) foreach (var p in Log.Quests) if (CanClaim(p)) n++;
+                return n;
+            }
+        }
+
+        /// The tasks to show in lists (the taskboard). Same filter as the HUD.
+        public System.Collections.Generic.List<QuestProgress> VisibleQuests
+        {
+            get
+            {
+                var list = new System.Collections.Generic.List<QuestProgress>();
+                if (Log == null) return list;
+                foreach (var p in Log.Quests)
+                    if (!onlyTasksWithObjectives || HasObjective(p.Definition)) list.Add(p);
+                return list;
+            }
         }
 
         void OnLeveledUp(int level)
@@ -145,7 +200,7 @@ namespace Luma.Progression
         {
             if (fromCatalog == null) return;
             foreach (var q in fromCatalog.Quests)
-                if (q != null) PlayerPrefs.DeleteKey(Key(q));
+                if (q != null) { PlayerPrefs.DeleteKey(Key(q)); PlayerPrefs.DeleteKey(ClaimedKey(q)); }
             PlayerPrefs.Save();
         }
     }
