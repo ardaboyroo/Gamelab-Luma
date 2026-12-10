@@ -68,6 +68,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 2714097b6d1ab334b897305f4a1b3553, type: 2}
   - {fileID: 11400000, guid: fd34ef241b88e8441a0fe8cd9173fd1a, type: 2}
   - {fileID: 11400000, guid: 6ce0edd731b47e248b72af78e56d6668, type: 2}
+  - {fileID: 11400000, guid: f343d67fb0a23e542aaf78161e02894b, type: 2}
   shoes:
   - {fileID: 11400000, guid: 44b4fe01676c47046881211b6e0b1aac, type: 2}
   - {fileID: 11400000, guid: 6b27d106cc945034ea1bb6c7894b6816, type: 2}
+  - {fileID: 11400000, guid: eac0a906080af7646ab048ec03471515, type: 2}

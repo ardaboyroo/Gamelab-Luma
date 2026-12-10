@@ -262,7 +262,7 @@ public class HouseUIController : MonoBehaviour
         AddBackItem();
         foreach (var data in dataList)
         {
-            if (data == null) continue;
+            if (data == null || Luma.Progression.Shop.IsLocked(data)) continue;   // locked = still in the shop
             var item = MakeItem(data.icon, string.IsNullOrEmpty(data.displayName) ? data.name : data.displayName, null);
             var captured = data;
             item.clicked += () => {
@@ -283,7 +283,7 @@ public class HouseUIController : MonoBehaviour
         AddBackItem();
         foreach (var data in dataList)
         {
-            if (data == null) continue;
+            if (data == null || Luma.Progression.Shop.IsLocked(data)) continue;   // locked = still in the shop
             var item = MakeItem(data.icon, string.IsNullOrEmpty(data.displayName) ? data.name : data.displayName, data.material);
             var captured = data;
             item.clicked += () => { if (surfaces != null) surfaces.Apply(captured); };

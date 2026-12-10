@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e9d744a7887e8438ffcf0a26446c35, type: 3}
+  m_Name: Shop_Rok
+  m_EditorClassIdentifier: 
+  id: 
+  displayName: Rok
+  icon: {fileID: 0}
+  price: 30
+  requiredLevel: 1
+  avatarOption: {fileID: 11400000, guid: f343d67fb0a23e542aaf78161e02894b, type: 2}
+  furniture: {fileID: 0}
+  surface: {fileID: 0}
