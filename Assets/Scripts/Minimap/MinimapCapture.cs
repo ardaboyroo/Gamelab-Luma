@@ -81,7 +81,7 @@ namespace Luma.Minimap
             captureCamera.aspect = bounds.size.x / bounds.size.z;
             captureCamera.orthographicSize = bounds.size.z * 0.5f;
             captureCamera.transform.SetPositionAndRotation(
-                new Vector3(bounds.center.x, bounds.max.y + heightAboveMap, bounds.center.z), Quaternion.Euler(90, 0, 0));
+                new Vector3(bounds.center.x, bounds.max.y + heightAboveMap, bounds.center.z), Quaternion.Euler(90,0,180));
             captureCamera.nearClipPlane = 0.1f;
             captureCamera.farClipPlane = Mathf.Max(1, bounds.size.y + heightAboveMap * 2);
         }
