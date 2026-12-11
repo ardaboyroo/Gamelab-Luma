@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 3273480194138446478}
   - component: {fileID: 7556705290492421124}
   - component: {fileID: 8131148519055811201}
+  - component: {fileID: 5460718166256271680}
   m_Layer: 0
   m_Name: Apple
   m_TagString: Untagged
@@ -102,9 +103,29 @@ BoxCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
   m_Size: {x: 145.54114, y: 182.28209, z: 153.03107}
   m_Center: {x: 0.000030517578, y: 91.03782, z: 0}
+--- !u!114 &5460718166256271680
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8144647908699550548}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cb43c3decaa5b584e8f662c7efe087d9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  interactRange: 25
+  itemId: apple
+  displayName: appel
+  amount: 1
+  pickUpOnTouch: 1
+  pickUpOnTap: 0
+  shrinkTime: 0.2
+  destroyAfterPickup: 1
