@@ -50,6 +50,12 @@ namespace Luma.AvatarCustomization
         }
 
         public void Save() { if (State != null) AvatarCustomizationService.Instance?.Save(State); }
+        public void ReloadSavedState()
+        {
+            if (State == null || AvatarCustomizationService.Instance == null) return;
+            State = AvatarCustomizationService.Instance.Load();
+            foreach (AvatarCategory category in Enum.GetValues(typeof(AvatarCategory))) Apply(category);
+        }
         private void OnApplicationPause(bool paused) { if (paused) Save(); }
         private void OnApplicationQuit() => Save();
 

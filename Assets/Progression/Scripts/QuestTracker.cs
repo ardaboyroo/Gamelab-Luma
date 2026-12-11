@@ -195,6 +195,23 @@ namespace Luma.Progression
             return false;
         }
 
+        /// Rebuild the live log without firing completion events or paying rewards.
+        public void ResetRuntimeProgress()
+        {
+            if (Log != null)
+            {
+                Log.ProgressChanged -= OnProgressChanged;
+                Log.QuestCompleted -= OnQuestCompleted;
+            }
+            Log = catalog != null ? catalog.CreateLog() : null;
+            if (Log != null)
+            {
+                Log.ProgressChanged += OnProgressChanged;
+                Log.QuestCompleted += OnQuestCompleted;
+            }
+            Changed?.Invoke();
+        }
+
         /// Forget all task progress (for testing). Takes effect the next time a scene loads.
         public static void ResetSavedProgress(QuestCatalog fromCatalog)
         {

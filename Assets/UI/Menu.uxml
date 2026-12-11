@@ -13,6 +13,8 @@
             <ui:Button text="Winkel" name="shop-btn" class="menu-btn" />
             <ui:VisualElement class="menu-spacer" picking-mode="Ignore" />
             <ui:Button text="Reach Out!" name="reach-btn" class="menu-btn menu-btn--green" />
+            <ui:Button text="Reset testdata" name="reset-btn" class="menu-btn menu-btn--reset" tooltip="Reset avatar, goud, XP, inventaris, aankopen, taken en tutorials." />
+            <ui:Label name="reset-status" class="reset-status" style="display: none;" />
             <ui:Button text="Terug" name="back-btn" class="menu-btn menu-btn--back" />
         </ui:VisualElement>
     </ui:VisualElement>

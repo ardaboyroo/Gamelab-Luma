@@ -136,6 +136,12 @@ namespace Luma.AvatarCustomization
             if (dirty && Time.unscaledTime >= saveAt) { appearance.Save(); dirty = false; }
         }
 
+        public void RefreshAfterReset()
+        {
+            dirty = false;
+            if (root != null && appearance != null && appearance.State != null) Refresh();
+        }
+
         private void OnDisable() { if (appearance != null) appearance.Save(); }
         private void OnDestroy()
         {

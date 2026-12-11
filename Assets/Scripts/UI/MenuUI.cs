@@ -194,6 +194,8 @@ public class MenuUI : MonoBehaviour
 
         charedit.clicked += ChangeToCharacterEditState;
         back.clicked += ChangeToStandardState;
+        root.Q<Button>("reset-btn").clicked += ResetTestData;
+        root.Q<Label>("reset-status").style.display = DisplayStyle.None;
 
         // currently hijacking audio button for testing, change this!
         audio.clicked += SwitchToHouseScene;
@@ -210,6 +212,7 @@ public class MenuUI : MonoBehaviour
         var root = _menuUI.rootVisualElement;
 
         root.Q<Button>("back-btn").clicked -= ChangeToStandardState;
+        root.Q<Button>("reset-btn").clicked -= ResetTestData;
         //root.Q<Button>("profile-btn").clicked -= ;
         root.Q<Button>("audio-btn").clicked -= SwitchToHouseScene;
         root.Q<Button>("chr-btn").clicked -= ChangeToCharacterEditState;
@@ -232,6 +235,16 @@ public class MenuUI : MonoBehaviour
 
         HideUI();
         _quipUI.Show();
+    }
+
+    private void ResetTestData()
+    {
+        var status = _menuUI.rootVisualElement.Q<Label>("reset-status");
+        var reset = Resources.Load<Luma.Testing.RuntimeDataReset>("RuntimeDataReset");
+        status.text = reset != null && reset.ResetAll()
+            ? "Testdata gereset."
+            : "Reset niet beschikbaar: configuratie ontbreekt.";
+        status.style.display = DisplayStyle.Flex;
     }
 
     private void ReturnFromQuips()

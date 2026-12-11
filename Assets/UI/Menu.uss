@@ -102,3 +102,20 @@
 .menu-spacer {
     height: 26px;
 }
+
+.menu-btn--reset,
+.menu-btn--reset:hover,
+.menu-btn--reset:focus {
+    background-color: var(--cream-dark);
+    font-size: 30px;
+}
+.menu-btn--reset:active {
+    background-color: var(--yellow-dark);
+}
+.reset-status {
+    color: var(--brown-dark);
+    font-size: 24px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    margin-bottom: 16px;
+}
