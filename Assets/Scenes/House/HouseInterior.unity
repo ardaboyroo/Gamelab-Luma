@@ -1470,7 +1470,7 @@ MonoBehaviour:
   placement: {fileID: 690626684}
   surfaces: {fileID: 902684584}
   styleSheet: {fileID: 7433441132597879392, guid: 4297ce1142ec6e0458755742141b201f, type: 3}
-  exitSceneFallback: V1 Build
+  exitSceneFallback: V2 Build
   bedInventory:
   - {fileID: 11400000, guid: 6ea48d7d39352b342baf874e28fd34f5, type: 2}
   - {fileID: 11400000, guid: 83ef9867aa4191b4faa9e53c5a8f3504, type: 2}
