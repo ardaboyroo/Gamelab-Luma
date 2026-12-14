@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: shoes-2
   displayName: Sneakers
-  preview: {fileID: 2800000, guid: e666c0ab85619ed488e271c4306a5260, type: 3}
+  preview: {fileID: 2800000, guid: 9ea8cfdc1aee11e4fa7414bc1d413a5f, type: 3}
   prefab: {fileID: 8854457101427866382, guid: 3a4391902a2313f4c9e82de87a4b73aa, type: 3}
   unequip: 0

@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 305d37dc08ab95f4cba3a75054fba71f, type: 3}
   m_Name: pants-5
   m_EditorClassIdentifier: 
-  id: pants-5
-  displayName: Joggingbroek
-  preview: {fileID: 2800000, guid: 168fb5882a1a7624284ca17b3a8f00f9, type: 3}
-  prefab: {fileID: 6709764047065980855, guid: 41b250d915dd6214ab0dffee00cfe540, type: 3}
+  id: pants-6
+  displayName: Rok
+  preview: {fileID: 2800000, guid: b20a60497a7c6a24b91a5884054e552e, type: 3}
+  prefab: {fileID: 5560859676394319922, guid: 9d477cc76fc33a1428fd798eeb149ba9, type: 3}
   unequip: 0
