@@ -140,6 +140,9 @@ public class WorldMovement : MonoBehaviour
 
 	private void FixedUpdate()
 	{
+		if (_stateManager.CurrentState != _workingState)
+			return;
+
 		if (_rigidbody == null)
 			return;
 
