@@ -4,6 +4,8 @@ using System.Collections;
 
 public class WorldMovement : MonoBehaviour
 {
+	// For future teams: feel free to replace this whole clown show with a CharacterController component, much easier to work with
+
 	[Tooltip("The state this script is active on")]
 	[SerializeField] private PlayerStates _workingState = PlayerStates.StandardState;
 
@@ -193,6 +195,8 @@ public class WorldMovement : MonoBehaviour
 		{
 			movementDirection.Normalize();
 			HandleMovement(movementDirection);
+			_rigidbody.linearVelocity = new Vector3(_rigidbody.linearVelocity.x, -Mathf.Abs(_rigidbody.linearVelocity.y) * 1.5f, _rigidbody.linearVelocity.z);
+			Debug.Log(_rigidbody.linearVelocity.y);
 		}
 	}
 
@@ -221,7 +225,7 @@ public class WorldMovement : MonoBehaviour
 					   (_isSkating ? _skateSpeed : _moveSpeed) *
 					   Time.fixedDeltaTime;
 
-		_rigidbody.linearVelocity = move;
+		_rigidbody.linearVelocity = move + new Vector3(0, _rigidbody.linearVelocity.y, 0);
 
 		PlayFootstepIfMoved(move.magnitude);
 		UpdateSkateboardRotation();
