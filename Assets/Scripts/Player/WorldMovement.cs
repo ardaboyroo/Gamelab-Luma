@@ -151,6 +151,15 @@ public class WorldMovement : MonoBehaviour
 
 		Vector2 joystickInput = _joystick.Direction;
 
+		if (Input.GetKey(KeyCode.W))
+			joystickInput.y = 1;
+		if (Input.GetKey(KeyCode.A))
+			joystickInput.x = -1;
+		if (Input.GetKey(KeyCode.S))
+			joystickInput.y = -1;
+		if (Input.GetKey(KeyCode.D))
+			joystickInput.x = 1;
+
 		// Get camera-relative directions
 		Transform cameraTransform = Camera.main.transform;
 
@@ -197,12 +206,12 @@ public class WorldMovement : MonoBehaviour
 		);
 
 		Quaternion newRotation = Quaternion.RotateTowards(
-			_rigidbody.rotation,
+			_modelTransform.rotation,
 			desiredRotation,
 			_rotationSpeed * Time.fixedDeltaTime
 		);
 
-		_rigidbody.MoveRotation(newRotation);
+		_modelTransform.rotation = newRotation;
 
 		// Preserve joystick magnitude for variable movement speed
 		Vector3 move = movementDirection *
@@ -212,6 +221,7 @@ public class WorldMovement : MonoBehaviour
 		_rigidbody.linearVelocity = move;
 
 		PlayFootstepIfMoved(move.magnitude);
+		UpdateSkateboardRotation();
 	}
 
 	private void HandleIdle()
@@ -246,14 +256,20 @@ public class WorldMovement : MonoBehaviour
 		);
 
 		Quaternion newIdleRotation = Quaternion.RotateTowards(
-			_rigidbody.rotation,
+			_modelTransform.rotation,
 			desiredIdleRotation,
 			_rotationSpeed * Time.fixedDeltaTime
 		);
 
-		_rigidbody.MoveRotation(newIdleRotation);
+		_modelTransform.rotation = newIdleRotation;
 
 		_animator.SetFloat("speed", 0f);
+		UpdateSkateboardRotation();
+	}
+
+	void UpdateSkateboardRotation()
+	{
+		_skateboard.transform.rotation = _modelTransform.rotation * Quaternion.Euler(-90, 0, 0);
 	}
 
 	private void PlayFootstepIfMoved(float distanceMoved)
