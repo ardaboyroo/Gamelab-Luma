@@ -53,6 +53,11 @@ MonoBehaviour:
   - {fileID: 11400000, guid: aa2e122a9f780324385912a8bc02eec1, type: 2}
   - {fileID: 11400000, guid: ce69c6587ccfc9a4ab30c445b81e0591, type: 2}
   - {fileID: 11400000, guid: b078a723dc3d57b44ad02b1476217dae, type: 2}
+  hats:
+  - {fileID: 11400000, guid: 7d0d4d94188487f4e928f9dae385640c, type: 2}
+  - {fileID: 11400000, guid: fbcb5be0feaded246aef305ffb1faab4, type: 2}
+  - {fileID: 11400000, guid: 42d1ae83db0ed3146b9d5403aa486b0f, type: 2}
+  - {fileID: 11400000, guid: 32eca70cb22376040bc3b21ff4bbb061, type: 2}
   tops:
   - {fileID: 11400000, guid: 6f0d6fc52c1494e43843d6b41c82e6b8, type: 2}
   - {fileID: 11400000, guid: 6aab035a2f6327d469dbd1af97b1a9a5, type: 2}
@@ -67,7 +72,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 3e89515788f1f78409103fffad284bf0, type: 2}
   - {fileID: 11400000, guid: fd34ef241b88e8441a0fe8cd9173fd1a, type: 2}
   - {fileID: 11400000, guid: 6ce0edd731b47e248b72af78e56d6668, type: 2}
-  - {fileID: 11400000, guid: f343d67fb0a23e542aaf78161e02894b, type: 2}
+  - {fileID: 11400000, guid: 0ad81e5ce16a5ee42ac2f89015ba895b, type: 2}
   shoes:
   - {fileID: 11400000, guid: 44b4fe01676c47046881211b6e0b1aac, type: 2}
   - {fileID: 11400000, guid: 6b27d106cc945034ea1bb6c7894b6816, type: 2}

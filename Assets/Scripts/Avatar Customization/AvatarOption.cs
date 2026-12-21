@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Luma.AvatarCustomization
 {
-    public enum AvatarCategory { Eyes = 0, Eyebrows = 1, Mouth = 3, Hair = 4, Top = 5, Pants = 6, Shoes = 7, Skin = 8 }
+    public enum AvatarCategory { Eyes = 0, Eyebrows = 1, Mouth = 3, Hair = 4, Top = 5, Pants = 6, Shoes = 7, Skin = 8, Hats = 9 }
 
     public abstract class AvatarOption : ScriptableObject
     {

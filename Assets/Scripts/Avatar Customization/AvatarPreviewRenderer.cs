@@ -29,6 +29,7 @@ namespace Luma.AvatarCustomization
         [Header("Zoom per category (x = focus point from top of body, y = half visible height), fractions of body height")]
         [SerializeField] private Vector2 faceFocus = new(0.25f, 0.27f);
         [SerializeField] private Vector2 hairFocus = new(0.25f, 0.3f);
+        [SerializeField] private Vector2 hatFocus = new(0.1f, 0.38f);
         [SerializeField] private Vector2 topFocus = new(0.55f, 0.23f);
         [SerializeField] private Vector2 pantsFocus = new(0.74f, 0.21f);
         [SerializeField] private Vector2 shoesFocus = new(0.86f, 0.17f);
@@ -115,6 +116,7 @@ namespace Luma.AvatarCustomization
                 case AvatarCategory.Eyes:
                 case AvatarCategory.Eyebrows:
                 case AvatarCategory.Mouth: fromTop = faceFocus.x; halfHeight = faceFocus.y; break;
+                case AvatarCategory.Hats: fromTop = hatFocus.x; halfHeight = hatFocus.y; break;
                 case AvatarCategory.Hair: fromTop = hairFocus.x; halfHeight = hairFocus.y; break;
                 case AvatarCategory.Top: fromTop = topFocus.x; halfHeight = topFocus.y; break;
                 case AvatarCategory.Pants: fromTop = pantsFocus.x; halfHeight = pantsFocus.y; break;

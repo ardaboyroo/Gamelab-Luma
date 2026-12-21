@@ -44,7 +44,7 @@ namespace Luma.AvatarCustomization.Editor
                         }
                         if (option is AvatarPrefabOption prefab)
                         {
-                            var active = appearance.GetComponentsInChildren<AvatarPart>().Where(p => p.gameObject.activeInHierarchy).Count(p => p.name.StartsWith(prefab.Category switch { AvatarCategory.Top => "Tops", AvatarCategory.Hair => "Hair", AvatarCategory.Pants => "Pants", _ => "Shoes" }));
+                            var active = appearance.GetComponentsInChildren<AvatarPart>().Where(p => p.gameObject.activeInHierarchy).Count(p => p.name.StartsWith(prefab.Category switch { AvatarCategory.Top => "Tops", AvatarCategory.Hair => "Hair", AvatarCategory.Pants => "Pants", AvatarCategory.Hats => "Hat_", _ => "Shoes" }));
                             Check(active == (prefab.Unequip ? 0 : 1), "Unequip/replacement failed: " + option.Id);
                             if (option.Id == "hair-5")
                             {
@@ -68,9 +68,9 @@ namespace Luma.AvatarCustomization.Editor
                         var rt = material.GetTexture("_Eyebrows") as RenderTexture;
                         Check(rt != null && rt.IsCreated(), "Eyebrow tint texture missing.");
                     }
-                    if (category is AvatarCategory.Hair or AvatarCategory.Top or AvatarCategory.Pants or AvatarCategory.Shoes)
+                    if (category is AvatarCategory.Hair or AvatarCategory.Top or AvatarCategory.Pants or AvatarCategory.Shoes or AvatarCategory.Hats)
                     {
-                        var part = appearance.GetComponentsInChildren<AvatarPart>().First(p => p.name.StartsWith(category switch { AvatarCategory.Top => "Tops", AvatarCategory.Hair => "Hair", AvatarCategory.Pants => "Pants", _ => "Shoes" }));
+                        var part = appearance.GetComponentsInChildren<AvatarPart>().First(p => p.name.StartsWith(category switch { AvatarCategory.Top => "Tops", AvatarCategory.Hair => "Hair", AvatarCategory.Pants => "Pants", AvatarCategory.Hats => "Hat_", _ => "Shoes" }));
                         var block = new MaterialPropertyBlock(); part.GetComponentInChildren<Renderer>().GetPropertyBlock(block, 0);
                         Check(Vector4.Distance(block.GetColor("_BaseColor"), color) < 0.001f, "Part color not applied: " + category);
                         var first = service.Catalog.GetOptions(category).First(); controller.Choose(first);
@@ -87,7 +87,7 @@ namespace Luma.AvatarCustomization.Editor
                 }
                 checks.Add("Typed catalog and unique IDs"); checks.Add("All options selectable"); checks.Add("One active part per slot and none removes part");
                 checks.Add("Skinned mesh bone arrays match bind poses");
-                checks.Add("Eight category colors route through the real picker"); checks.Add("Color retained after unequip and replacement"); checks.Add("All selected IDs and colors round-trip through PlayerPrefs");
+                checks.Add("All category colors route through the real picker"); checks.Add("Color retained after unequip and replacement"); checks.Add("All selected IDs and colors round-trip through PlayerPrefs");
                 checks.Add("Unknown ID falls back within its category");
                 checks.Add("Single UI controller; category switching preserves other colors");
                 Check(service.Resolve(AvatarCategory.Hair, "missing-option") is HairOption, "Invalid ID fallback failed.");

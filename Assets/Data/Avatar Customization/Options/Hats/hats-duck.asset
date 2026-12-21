@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c753b929702e0df4b8725de893454605, type: 3}
+  m_Name: hats-duck
+  m_EditorClassIdentifier: 
+  id: hats-duck
+  displayName: Eend
+  preview: {fileID: 0}
+  prefab: {fileID: 4578318551764153691, guid: 92fd3661d41ed8143a1eae5b58ec5e18, type: 3}
+  unequip: 0
+  allowsHair: 1

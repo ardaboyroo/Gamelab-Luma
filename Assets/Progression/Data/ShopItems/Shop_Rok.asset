@@ -17,6 +17,6 @@ MonoBehaviour:
   icon: {fileID: 0}
   price: 30
   requiredLevel: 1
-  avatarOption: {fileID: 11400000, guid: f343d67fb0a23e542aaf78161e02894b, type: 2}
+  avatarOption: {fileID: 11400000, guid: 0ad81e5ce16a5ee42ac2f89015ba895b, type: 2}
   furniture: {fileID: 0}
   surface: {fileID: 0}

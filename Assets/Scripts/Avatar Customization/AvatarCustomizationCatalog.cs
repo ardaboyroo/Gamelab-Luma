@@ -12,6 +12,7 @@ namespace Luma.AvatarCustomization
         [SerializeField] private List<EyebrowOption> eyebrows = new();
         [SerializeField] private List<MouthOption> mouths = new();
         [SerializeField] private List<HairOption> hair = new();
+        [SerializeField] private List<HatOption> hats = new();
         [SerializeField] private List<TopOption> tops = new();
         [SerializeField] private List<PantsOption> pants = new();
         [SerializeField] private List<ShoesOption> shoes = new();
@@ -19,6 +20,7 @@ namespace Luma.AvatarCustomization
         public IReadOnlyList<EyebrowOption> Eyebrows => eyebrows.AsReadOnly();
         public IReadOnlyList<MouthOption> Mouths => mouths.AsReadOnly();
         public IReadOnlyList<HairOption> Hair => hair.AsReadOnly();
+        public IReadOnlyList<HatOption> Hats => hats.AsReadOnly();
         public IReadOnlyList<TopOption> Tops => tops.AsReadOnly();
         public IReadOnlyList<PantsOption> Pants => pants.AsReadOnly();
         public IReadOnlyList<ShoesOption> Shoes => shoes.AsReadOnly();
@@ -27,7 +29,7 @@ namespace Luma.AvatarCustomization
         {
             AvatarCategory.Eyes => eyes, AvatarCategory.Eyebrows => eyebrows,
             AvatarCategory.Mouth => mouths,
-            AvatarCategory.Hair => hair, AvatarCategory.Top => tops,
+            AvatarCategory.Hair => hair, AvatarCategory.Hats => hats, AvatarCategory.Top => tops,
             AvatarCategory.Pants => pants, AvatarCategory.Shoes => shoes,
             _ => Array.Empty<AvatarOption>()
         };
