@@ -181,6 +181,7 @@ namespace Luma.AvatarCustomization
             P(AvatarCategory.Top, ClothesColors),
             P(AvatarCategory.Pants, ClothesColors),
             P(AvatarCategory.Shoes, ClothesColors),
+            P(AvatarCategory.Hats, ClothesColors),
         };
     }
 }

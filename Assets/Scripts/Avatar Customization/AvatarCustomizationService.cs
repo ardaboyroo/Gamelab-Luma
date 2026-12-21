@@ -16,6 +16,7 @@ namespace Luma.AvatarCustomization
         public IReadOnlyList<EyebrowOption> Eyebrows => catalog.Eyebrows;
         public IReadOnlyList<MouthOption> Mouths => catalog.Mouths;
         public IReadOnlyList<HairOption> Hair => catalog.Hair;
+        public IReadOnlyList<HatOption> Hats => catalog.Hats;
         public IReadOnlyList<TopOption> Tops => catalog.Tops;
         public IReadOnlyList<PantsOption> Pants => catalog.Pants;
         public IReadOnlyList<ShoesOption> Shoes => catalog.Shoes;
@@ -53,7 +54,14 @@ namespace Luma.AvatarCustomization
                 if (!float.IsFinite(c.r) || !float.IsFinite(c.g) || !float.IsFinite(c.b)) c = AvatarCustomizationState.DefaultColor(category);
                 selection.color = new Color(Mathf.Clamp01(c.r), Mathf.Clamp01(c.g), Mathf.Clamp01(c.b), 1f);
             }
+            NormalizeHeadwear(state);
             return state;
+        }
+
+        public void NormalizeHeadwear(AvatarCustomizationState state)
+        {
+            if (Resolve(AvatarCategory.Hats, state.Get(AvatarCategory.Hats).optionId) is HatOption hat && !hat.Unequip && !hat.AllowsHair)
+                state.Get(AvatarCategory.Hair).optionId = catalog.Hair.FirstOrDefault(o => o != null && o.Unequip)?.Id;
         }
 
         public void Save(AvatarCustomizationState state)

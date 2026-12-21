@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace Luma.AvatarCustomization
@@ -38,6 +39,17 @@ namespace Luma.AvatarCustomization
             var service = AvatarCustomizationService.Instance;
             if (service.Resolve(option.Category, option.Id) != option) return;
             State.Get(option.Category).optionId = option.Id;
+            if (option is HairOption hair && !hair.Unequip &&
+                service.Resolve(AvatarCategory.Hats, State.Get(AvatarCategory.Hats).optionId) is HatOption hat && !hat.Unequip && !hat.AllowsHair)
+            {
+                State.Get(AvatarCategory.Hats).optionId = service.Hats.FirstOrDefault(o => o != null && o.Unequip)?.Id;
+                Apply(AvatarCategory.Hats);
+            }
+            if (option is HatOption selectedHat && !selectedHat.Unequip && !selectedHat.AllowsHair)
+            {
+                service.NormalizeHeadwear(State);
+                Apply(AvatarCategory.Hair);
+            }
             Apply(option.Category);
             service.Save(State);
         }
@@ -106,6 +118,46 @@ namespace Luma.AvatarCustomization
                 }
             }
             if (category == AvatarCategory.Skin) face.SetColor("_SkinColor", selection.color);
+            if (category == AvatarCategory.Hair || category == AvatarCategory.Hats) FitHatAboveHair();
+        }
+
+        private void FitHatAboveHair()
+        {
+            if (!equipped.TryGetValue(AvatarCategory.Hats, out var hat) || hat == null) return;
+            var option = AvatarCustomizationService.Instance.Resolve(AvatarCategory.Hats, State.Get(AvatarCategory.Hats).optionId) as HatOption;
+            if (option == null || !option.AllowsHair) return;
+            hat.transform.localPosition = option.Prefab.transform.localPosition;
+            if (!equipped.TryGetValue(AvatarCategory.Hair, out var hair) || hair == null) return;
+            var hairTop = HeadHeightRange(hair).y;
+            var hatBottom = HeadHeightRange(hat).x;
+            // Slightly embed the duck's flat base in the hair so it rests on it.
+            hat.transform.localPosition += Vector3.up * Mathf.Max(0, hairTop - hatBottom - 0.03f);
+        }
+
+        private Vector2 HeadHeightRange(AvatarPart part)
+        {
+            var range = new Vector2(float.PositiveInfinity, float.NegativeInfinity);
+            foreach (var renderer in part.GetComponentsInChildren<Renderer>())
+            {
+                Mesh baked = null;
+                var mesh = renderer is SkinnedMeshRenderer skin
+                    ? (baked = new Mesh()) : renderer.GetComponent<MeshFilter>()?.sharedMesh;
+                if (baked != null) ((SkinnedMeshRenderer)renderer).BakeMesh(baked, true);
+                if (mesh == null) continue;
+                var bounds = mesh.bounds;
+                // Imported rigid meshes need not have Read/Write enabled.
+                var vertices = baked != null ? baked.vertices : new Vector3[8];
+                if (baked == null)
+                    for (int i = 0; i < 8; i++) vertices[i] = bounds.center + Vector3.Scale(bounds.extents,
+                        new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));
+                foreach (var vertex in vertices)
+                {
+                    float height = rig.RigidAnchor.InverseTransformPoint(renderer.transform.TransformPoint(vertex)).y;
+                    range.x = Mathf.Min(range.x, height); range.y = Mathf.Max(range.y, height);
+                }
+                if (baked != null) Destroy(baked);
+            }
+            return range;
         }
 
         private static void SetRendererColor(Renderer renderer, Color color)
