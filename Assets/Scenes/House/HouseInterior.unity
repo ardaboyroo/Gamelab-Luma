@@ -825,6 +825,60 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
+--- !u!1 &688303338
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 688303340}
+  - component: {fileID: 688303339}
+  m_Layer: 0
+  m_Name: Decoration Grid - Wall (3)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &688303339
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 688303338}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3baa5b068e8641b409ba3b3e88b398ec, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  surface: 1
+  wallRenderer: {fileID: 859803468}
+  width: 10
+  height: 5
+  cellSize: 1
+  gridColor: {r: 0.23, g: 0.14, b: 0.09, a: 0.7}
+  blockedColor: {r: 0.9, g: 0.25, b: 0.2, a: 0.9}
+  previewValid: {r: 0.3, g: 0.85, b: 0.35, a: 1}
+  previewInvalid: {r: 0.95, g: 0.25, b: 0.2, a: 1}
+  selectedColor: {r: 1, g: 0.85, b: 0.25, a: 1}
+--- !u!4 &688303340
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 688303338}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -5, y: -0.00000023841858, z: -4.96}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &690626683
 GameObject:
   m_ObjectHideFlags: 0
@@ -855,6 +909,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   grid: {fileID: 934639117}
+  wallGrids:
+  - {fileID: 1795841634}
+  - {fileID: 688303339}
+  - {fileID: 1618613916}
+  - {fileID: 1909658495}
   cam: {fileID: 248249578}
 --- !u!4 &690626685
 Transform:
@@ -1269,6 +1328,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3baa5b068e8641b409ba3b3e88b398ec, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  surface: 0
+  wallRenderer: {fileID: 0}
   width: 10
   height: 10
   cellSize: 1
@@ -1488,6 +1549,17 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 4c39b387e361f83438c1345cc95ee4ac, type: 2}
   mirrorInventory:
   - {fileID: 11400000, guid: 45e71f62dc16b4942a1eb7954e6bc7ee, type: 2}
+  wallDecorationInventory:
+  - {fileID: 11400000, guid: 103dd1a89bde0b0429c9317190a7818c, type: 2}
+  - {fileID: 11400000, guid: e1dc2a4a2aba8c9448f8ea6ea787c441, type: 2}
+  - {fileID: 11400000, guid: d488fbd8a0a610f4cb614e90c58137d8, type: 2}
+  - {fileID: 11400000, guid: 3e063333dda96524d8c6ed47dc81fb0f, type: 2}
+  - {fileID: 11400000, guid: 1eb24788bf35a274ba80a4c38ae050f5, type: 2}
+  - {fileID: 11400000, guid: 2548cffc08a98dd4f8edec4d9c1dddd7, type: 2}
+  - {fileID: 11400000, guid: dc11f55f064c99a40bfe5a68ef2c60ed, type: 2}
+  - {fileID: 11400000, guid: 28248d2c9745de74a899adbbeec7f9e6, type: 2}
+  - {fileID: 11400000, guid: 99e35eb667c9f9544919080fca6296b6, type: 2}
+  - {fileID: 11400000, guid: 598495b69b2945440abd0177c74e87bd, type: 2}
   wallpaperInventory:
   - {fileID: 11400000, guid: 38fe7e1b7b3780341984c46e434118d1, type: 2}
   - {fileID: 11400000, guid: d93fa028b2a78384ca627add26c835cd, type: 2}
@@ -2007,6 +2079,60 @@ MonoBehaviour:
   m_LightCookieSize: {x: 1, y: 1}
   m_LightCookieOffset: {x: 0, y: 0}
   m_SoftShadowQuality: 0
+--- !u!1 &1618613915
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1618613917}
+  - component: {fileID: 1618613916}
+  m_Layer: 0
+  m_Name: Decoration Grid - Wall (1)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1618613916
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1618613915}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3baa5b068e8641b409ba3b3e88b398ec, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  surface: 1
+  wallRenderer: {fileID: 2123334773}
+  width: 10
+  height: 5
+  cellSize: 1
+  gridColor: {r: 0.23, g: 0.14, b: 0.09, a: 0.7}
+  blockedColor: {r: 0.9, g: 0.25, b: 0.2, a: 0.9}
+  previewValid: {r: 0.3, g: 0.85, b: 0.35, a: 1}
+  previewInvalid: {r: 0.95, g: 0.25, b: 0.2, a: 1}
+  selectedColor: {r: 1, g: 0.85, b: 0.25, a: 1}
+--- !u!4 &1618613917
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1618613915}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: -4.9599996, y: 0, z: 5.0000005}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1761944684
 GameObject:
   m_ObjectHideFlags: 0
@@ -2052,6 +2178,114 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   catalog: {fileID: 11400000, guid: e8bfe564bdac8de4c99432a80e55a7a5, type: 2}
+--- !u!1 &1795841633
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1795841635}
+  - component: {fileID: 1795841634}
+  m_Layer: 0
+  m_Name: Decoration Grid - Wall
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1795841634
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1795841633}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3baa5b068e8641b409ba3b3e88b398ec, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  surface: 1
+  wallRenderer: {fileID: 1178654706}
+  width: 10
+  height: 5
+  cellSize: 1
+  gridColor: {r: 0.23, g: 0.14, b: 0.09, a: 0.7}
+  blockedColor: {r: 0.9, g: 0.25, b: 0.2, a: 0.9}
+  previewValid: {r: 0.3, g: 0.85, b: 0.35, a: 1}
+  previewInvalid: {r: 0.95, g: 0.25, b: 0.2, a: 1}
+  selectedColor: {r: 1, g: 0.85, b: 0.25, a: 1}
+--- !u!4 &1795841635
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1795841633}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
+  m_LocalPosition: {x: 5.000001, y: -0.00000071525574, z: 4.96}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1909658494
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1909658496}
+  - component: {fileID: 1909658495}
+  m_Layer: 0
+  m_Name: Decoration Grid - Wall (2)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1909658495
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1909658494}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3baa5b068e8641b409ba3b3e88b398ec, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  surface: 1
+  wallRenderer: {fileID: 1974255637}
+  width: 10
+  height: 5
+  cellSize: 1
+  gridColor: {r: 0.23, g: 0.14, b: 0.09, a: 0.7}
+  blockedColor: {r: 0.9, g: 0.25, b: 0.2, a: 0.9}
+  previewValid: {r: 0.3, g: 0.85, b: 0.35, a: 1}
+  previewInvalid: {r: 0.95, g: 0.25, b: 0.2, a: 1}
+  selectedColor: {r: 1, g: 0.85, b: 0.25, a: 1}
+--- !u!4 &1909658496
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1909658494}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0.7071068, z: -0, w: 0.7071068}
+  m_LocalPosition: {x: 4.9600005, y: -0.0000009536743, z: -5.000001}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1974255635
 GameObject:
   m_ObjectHideFlags: 0
@@ -2388,3 +2622,7 @@ SceneRoots:
   - {fileID: 1349230125}
   - {fileID: 2101612625}
   - {fileID: 807028994}
+  - {fileID: 1795841635}
+  - {fileID: 688303340}
+  - {fileID: 1618613917}
+  - {fileID: 1909658496}

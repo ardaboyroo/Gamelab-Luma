@@ -8,6 +8,9 @@ using UnityEngine;
 public class PlacementController : MonoBehaviour
 {
     public GridManager grid;
+    public GridManager[] wallGrids = Array.Empty<GridManager>();
+    GridManager activeGrid;
+    GridManager moveGrid;
     public Camera cam;                         // leave empty to use Camera.main
 
     public event Action<bool> PlacementChanged;   // true = a ghost is active
@@ -43,6 +46,12 @@ public class PlacementController : MonoBehaviour
         if (data == null || data.prefab == null) return;
         Cancel();       // drop any ghost (and put a half-moved piece back)
         Deselect();
+        activeGrid = grid;
+        if (data.surface == FurnitureSurface.Wall)
+        {
+            activeGrid = Array.Find(wallGrids, g => g && g.SurfaceVisible);
+            if (!activeGrid) return;
+        }
         StartGhost(data, 0, null);
     }
 
@@ -54,7 +63,8 @@ public class PlacementController : MonoBehaviour
         foreach (var c in ghost.GetComponentsInChildren<Collider>()) c.enabled = false;
 
         var s = Size;
-        origin = startOrigin ?? new Vector2Int((grid.width - s.x) / 2, (grid.height - s.y) / 2);   // new items start in the middle
+        origin = startOrigin ?? new Vector2Int((activeGrid.width - s.x) / 2, (activeGrid.height - s.y) / 2);
+        SetWallCellsVisible(data.surface == FurnitureSurface.Wall);
         Refresh();
         PlacementChanged?.Invoke(true);
     }
@@ -63,11 +73,35 @@ public class PlacementController : MonoBehaviour
     public void MoveToScreenPoint(Vector2 screen)
     {
         if (!IsPlacing) return;
-        var plane = new Plane(Vector3.up, grid.transform.position);
         Ray ray = cam.ScreenPointToRay(screen);
+        if (current.surface == FurnitureSurface.Wall)
+        {
+            GridManager hitGrid = null;
+            float nearest = float.PositiveInfinity;
+            foreach (var wall in wallGrids)
+            {
+                if (!wall || !wall.SurfaceVisible || Vector3.Dot(ray.direction, wall.Normal) >= 0) continue;
+                var wallPlane = new Plane(wall.Normal, wall.transform.position);
+                if (!wallPlane.Raycast(ray, out float distance) || distance >= nearest) continue;
+                if (!wall.InBounds(wall.WorldToCell(ray.GetPoint(distance)))) continue;
+                nearest = distance;
+                hitGrid = wall;
+            }
+            if (!hitGrid)
+            {
+                valid = false;
+                ghost.SetActive(false);
+                activeGrid.ClearPreview();
+                ValidityChanged?.Invoke(false);
+                return;
+            }
+            activeGrid.ClearPreview();
+            activeGrid = hitGrid;
+        }
+        var plane = new Plane(activeGrid.Normal, activeGrid.transform.position);
         if (!plane.Raycast(ray, out float dist)) return;
 
-        Vector2Int cell = grid.WorldToCell(ray.GetPoint(dist));
+        Vector2Int cell = activeGrid.WorldToCell(ray.GetPoint(dist));
         var s = Size;
         origin = ClampOrigin(cell - new Vector2Int(s.x / 2, s.y / 2));   // footprint centered on the finger
         Refresh();
@@ -84,7 +118,7 @@ public class PlacementController : MonoBehaviour
     public bool Confirm()
     {
         if (!IsPlacing || !valid) return false;
-        grid.Place(current, origin, rotation);
+        if (!activeGrid.SurfaceVisible || activeGrid.Place(current, origin, rotation) == null) return false;
         bool wasMove = moving;
         FurnitureData placedData = current;
         moving = false;
@@ -98,7 +132,7 @@ public class PlacementController : MonoBehaviour
         if (!IsPlacing) return;
         if (moving)
         {
-            grid.Place(moveData, moveOrigin, moveRotation);   // back where it was
+            moveGrid.Place(moveData, moveOrigin, moveRotation);   // back where it was
             moving = false;
         }
         End();
@@ -113,16 +147,19 @@ public class PlacementController : MonoBehaviour
         if (hit == null) { Deselect(); return; }
         if (hit == selected) return;
 
+        if (selected != null) selected.grid.ClearPreview();
         selected = hit;
-        grid.ShowHighlight(hit);
+        SetWallCellsVisible(hit.data.surface == FurnitureSurface.Wall);
+        hit.grid.ShowHighlight(hit);
         SelectionChanged?.Invoke(true);
     }
 
     public void Deselect()
     {
         if (selected == null) return;
+        selected.grid.ClearPreview();
         selected = null;
-        grid.ClearPreview();
+        SetWallCellsVisible(false);
         SelectionChanged?.Invoke(false);
     }
 
@@ -136,9 +173,11 @@ public class PlacementController : MonoBehaviour
         moveData = p.data;
         moveOrigin = p.origin;
         moveRotation = p.rotation;
+        moveGrid = p.grid;
+        activeGrid = p.grid;
         moving = true;
 
-        grid.Remove(p);
+        p.grid.Remove(p);
         StartGhost(p.data, p.rotation, p.origin);
     }
 
@@ -147,7 +186,7 @@ public class PlacementController : MonoBehaviour
         if (selected == null) return;
         var p = selected;
         Deselect();
-        grid.Remove(p);
+        p.grid.Remove(p);
     }
 
     PlacedFurniture Pick(Vector2 screen)
@@ -160,7 +199,7 @@ public class PlacementController : MonoBehaviour
         foreach (var h in hits)
         {
             var handle = h.collider.GetComponentInParent<FurnitureHandle>();
-            if (handle != null) return handle.placed;
+            if (handle != null && handle.placed.grid.SurfaceVisible) return handle.placed;
         }
 
         // 2) fallback for prefabs without colliders: whatever stands on the tapped floor cell
@@ -173,15 +212,16 @@ public class PlacementController : MonoBehaviour
     Vector2Int ClampOrigin(Vector2Int o)
     {
         var s = Size;
-        return new Vector2Int(Mathf.Clamp(o.x, 0, grid.width - s.x), Mathf.Clamp(o.y, 0, grid.height - s.y));
+        return new Vector2Int(Mathf.Clamp(o.x, 0, Mathf.Max(0, activeGrid.width - s.x)), Mathf.Clamp(o.y, 0, Mathf.Max(0, activeGrid.height - s.y)));
     }
 
     void Refresh()
     {
         var s = Size;
-        valid = grid.CanPlace(origin, s);
-        ghost.transform.SetPositionAndRotation(grid.FootprintCenter(origin, s), Quaternion.Euler(0, rotation * 90f, 0));
-        grid.ShowPreview(origin, s, valid);
+        valid = activeGrid.SurfaceVisible && activeGrid.CanPlace(origin, s);
+        ghost.SetActive(activeGrid.SurfaceVisible);
+        ghost.transform.SetPositionAndRotation(activeGrid.FootprintCenter(origin, s), activeGrid.PlacementRotation(rotation));
+        activeGrid.ShowPreview(origin, s, valid);
         ValidityChanged?.Invoke(valid);
     }
 
@@ -189,9 +229,25 @@ public class PlacementController : MonoBehaviour
     {
         if (current == null) return;
         if (ghost) Destroy(ghost);
-        grid.ClearPreview();
+        activeGrid.ClearPreview();
+        SetWallCellsVisible(false);
         current = null;
         ghost = null;
         PlacementChanged?.Invoke(false);
+    }
+
+    void SetWallCellsVisible(bool visible)
+    {
+        foreach (var wall in wallGrids) if (wall) wall.SetCellsVisible(visible);
+    }
+
+    void LateUpdate()
+    {
+        if (IsPlacing && current.surface == FurnitureSurface.Wall && !activeGrid.SurfaceVisible)
+        {
+            valid = false;
+            ghost.SetActive(false);
+            ValidityChanged?.Invoke(false);
+        }
     }
 }
