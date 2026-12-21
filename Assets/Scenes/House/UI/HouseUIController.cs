@@ -24,6 +24,7 @@ public class HouseUIController : MonoBehaviour
     public List<FurnitureData> nightstandInventory = new List<FurnitureData>();
     public List<FurnitureData> chairInventory = new List<FurnitureData>();
     public List<FurnitureData> mirrorInventory = new List<FurnitureData>();
+    public List<FurnitureData> wallDecorationInventory = new List<FurnitureData>();
 
     [Header("Wanden en vloeren")]
     public List<SurfaceData> wallpaperInventory = new List<SurfaceData>();
@@ -195,6 +196,7 @@ public class HouseUIController : MonoBehaviour
         AddCategory(nightstandIcon ? nightstandIcon : PickIcon(nightstandInventory), "Nachtkastjes", () => LoadCategory(nightstandInventory));
         AddCategory(chairIcon ? chairIcon : PickIcon(chairInventory), "Stoelen", () => LoadCategory(chairInventory));
         AddCategory(mirrorIcon ? mirrorIcon : PickIcon(mirrorInventory), "Spiegels", () => LoadCategory(mirrorInventory));
+        AddCategory(PickIcon(wallDecorationInventory), "Wanddecoratie", () => LoadCategory(wallDecorationInventory));
         AddCategory(wallpaperIcon ? wallpaperIcon : PickIcon(wallpaperInventory), "Behang", () => LoadSurfaces(wallpaperInventory));
         AddCategory(floorIcon ? floorIcon : PickIcon(floorInventory), "Vloeren", () => LoadSurfaces(floorInventory));
         list.scrollOffset = Vector2.zero;

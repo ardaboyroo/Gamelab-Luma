@@ -3,6 +3,7 @@ using UnityEngine;
 
 public class PlacedFurniture
 {
+    public GridManager grid;
     public FurnitureData data;
     public Vector2Int origin;   // bottom-left cell of the footprint
     public int rotation;        // 0-3 quarter turns
@@ -13,6 +14,8 @@ public class PlacedFurniture
 public class GridManager : MonoBehaviour
 {
     [Header("Grid")]
+    public FurnitureSurface surface;
+    public Renderer wallRenderer;
     public int width = 10;
     public int height = 10;
     public float cellSize = 1f;
@@ -39,7 +42,17 @@ public class GridManager : MonoBehaviour
     Vector2[] vUVs;
     bool meshDirty;
 
-    public Vector3 GridCenter => transform.position + new Vector3(width, 0, height) * cellSize * 0.5f;
+    public Vector3 AxisX => surface == FurnitureSurface.Wall ? transform.right : Vector3.right;
+    public Vector3 AxisY => surface == FurnitureSurface.Wall ? Vector3.up : Vector3.forward;
+    public Vector3 Normal => surface == FurnitureSurface.Wall ? transform.forward : Vector3.up;
+    public bool SurfaceVisible => !wallRenderer || (wallRenderer.enabled && !wallRenderer.forceRenderingOff);
+    public Vector3 GridCenter => FootprintCenter(Vector2Int.zero, new Vector2Int(width, height));
+    bool cellsVisible;
+    readonly List<PlacedFurniture> placed = new List<PlacedFurniture>();
+
+    public Quaternion PlacementRotation(int rotation) => surface == FurnitureSurface.Wall
+        ? Quaternion.LookRotation(-Normal, Vector3.up) * Quaternion.Euler(0, 0, rotation * 90f)
+        : Quaternion.Euler(0, rotation * 90f, 0);
 
     void Awake()
     {
@@ -62,15 +75,15 @@ public class GridManager : MonoBehaviour
     public Vector2Int WorldToCell(Vector3 world)
     {
         Vector3 l = world - transform.position;
-        return new Vector2Int(Mathf.FloorToInt(l.x / cellSize), Mathf.FloorToInt(l.z / cellSize));
+        return new Vector2Int(Mathf.FloorToInt(Vector3.Dot(l, AxisX) / cellSize), Mathf.FloorToInt(Vector3.Dot(l, AxisY) / cellSize));
     }
 
-    public Vector3 CellToWorld(Vector2Int c) => transform.position + new Vector3(c.x, 0, c.y) * cellSize;
+    public Vector3 CellToWorld(Vector2Int c) => transform.position + (AxisX * c.x + AxisY * c.y) * cellSize;
 
-    public Vector3 CellCenter(Vector2Int c) => CellToWorld(c) + new Vector3(cellSize, 0, cellSize) * 0.5f;
+    public Vector3 CellCenter(Vector2Int c) => CellToWorld(c) + (AxisX + AxisY) * cellSize * 0.5f;
 
     public Vector3 FootprintCenter(Vector2Int origin, Vector2Int size) =>
-        CellToWorld(origin) + new Vector3(size.x, 0, size.y) * cellSize * 0.5f;
+        CellToWorld(origin) + (AxisX * size.x + AxisY * size.y) * cellSize * 0.5f;
 
     public static Vector2Int RotatedSize(Vector2Int s, int rot) =>
         rot % 2 == 0 ? s : new Vector2Int(s.y, s.x);
@@ -78,6 +91,7 @@ public class GridManager : MonoBehaviour
     // ---------- placement ----------
     public bool CanPlace(Vector2Int origin, Vector2Int size)
     {
+        if (size.x <= 0 || size.y <= 0) return false;
         for (int x = 0; x < size.x; x++)
             for (int y = 0; y < size.y; y++)
             {
@@ -89,11 +103,13 @@ public class GridManager : MonoBehaviour
 
     public PlacedFurniture Place(FurnitureData data, Vector2Int origin, int rotation)
     {
+        if (!data || !data.prefab || data.surface != surface) return null;
         Vector2Int size = RotatedSize(data.size, rotation);
         if (!CanPlace(origin, size)) return null;
 
-        var go = Instantiate(data.prefab, FootprintCenter(origin, size), Quaternion.Euler(0, rotation * 90f, 0));
-        var p = new PlacedFurniture { data = data, origin = origin, rotation = rotation, instance = go };
+        var go = Instantiate(data.prefab, FootprintCenter(origin, size), PlacementRotation(rotation));
+        var p = new PlacedFurniture { grid = this, data = data, origin = origin, rotation = rotation, instance = go };
+        placed.Add(p);
         go.AddComponent<FurnitureHandle>().placed = p;   // lets a tap on its collider find this entry
 
         for (int x = 0; x < size.x; x++)
@@ -116,13 +132,14 @@ public class GridManager : MonoBehaviour
                 cells[c.x, c.y] = null;
                 Refresh(c);
             }
+        placed.Remove(p);
         Destroy(p.instance);
     }
 
     public PlacedFurniture GetAt(Vector2Int c) => InBounds(c) ? cells[c.x, c.y] : null;
 
     // ---------- visuals ----------
-    public void SetCellsVisible(bool visible) { if (visualsRoot) visualsRoot.SetActive(visible); }
+    public void SetCellsVisible(bool visible) { cellsVisible = visible; if (visualsRoot) visualsRoot.SetActive(visible && SurfaceVisible); }
 
     public void ShowPreview(Vector2Int origin, Vector2Int size, bool ok)
     {
@@ -180,6 +197,13 @@ public class GridManager : MonoBehaviour
 
     void LateUpdate()
     {
+        if (surface == FurnitureSurface.Wall)
+        {
+            if (visualsRoot) visualsRoot.SetActive(cellsVisible && SurfaceVisible);
+            foreach (var p in placed)
+                if (p.instance)
+                    foreach (var r in p.instance.GetComponentsInChildren<Renderer>()) r.enabled = SurfaceVisible;
+        }
         if (!meshDirty || gridMesh == null) return;
         gridMesh.SetColors(vColors);
         gridMesh.SetUVs(0, vUVs);
@@ -217,16 +241,16 @@ public class GridManager : MonoBehaviour
         var tris = new int[count * 6];
         vColors = new Color[count * 4];
         vUVs = new Vector2[count * 4];
-        Vector3 lift = Vector3.up * 0.02f;
+        Vector3 lift = Normal * 0.02f;
         for (int x = 0; x < width; x++)
             for (int y = 0; y < height; y++)
             {
                 int i = (x * height + y) * 4, k = (x * height + y) * 6;
                 Vector3 o = CellToWorld(new Vector2Int(x, y)) + lift;
                 verts[i] = o;
-                verts[i + 1] = o + new Vector3(cellSize, 0, 0);
-                verts[i + 2] = o + new Vector3(0, 0, cellSize);
-                verts[i + 3] = o + new Vector3(cellSize, 0, cellSize);
+                verts[i + 1] = o + AxisX * cellSize;
+                verts[i + 2] = o + AxisY * cellSize;
+                verts[i + 3] = o + (AxisX + AxisY) * cellSize;
                 tris[k] = i; tris[k + 1] = i + 2; tris[k + 2] = i + 1;
                 tris[k + 3] = i + 1; tris[k + 4] = i + 2; tris[k + 5] = i + 3;
             }
@@ -254,6 +278,7 @@ public class GridManager : MonoBehaviour
 
     void OnDrawGizmos()
     {
+        if (surface == FurnitureSurface.Wall) return;
         Gizmos.color = Color.white;
         Vector3 o = transform.position + Vector3.up * 0.01f;
         for (int x = 0; x <= width; x++)
