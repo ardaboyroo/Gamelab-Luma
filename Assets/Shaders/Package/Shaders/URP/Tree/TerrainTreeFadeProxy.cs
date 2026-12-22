@@ -1,209 +1,204 @@
 using System.Collections.Generic;
+using Luma.Environment.Rendering;
 using UnityEngine;
 
-/// <summary>
-/// Laat gepainte terrain-bomen meedoen met SeeThroughFade, zonder de bomen permanent te vervangen.
-///
-/// Hoe het werkt:
-/// - Bomen die (bijna) tussen de camera en de speler staan, worden tijdelijk uit het terrain gehaald
-///   en vervangen door een echte instance van hun prefab (met renderer, collider en layer Tree_Occluder).
-/// - SeeThroughFade ziet die tijdelijke boom en laat hem wegditheren zoals normaal.
-/// - Staat de boom niet meer in de weg, dan wordt de instance opgeruimd en komt de terrain-boom terug.
-///
-/// Je TerrainData-asset wordt NIET aangepast: het script werkt tijdens Play op een kopie.
-///
-/// Zet dit script op je Terrain (of een leeg object) en vul de velden in.
-/// </summary>
+/// Temporarily represents eligible terrain trees as pooled, fadeable GameObjects.
+/// Tree indices stay stable: only the hidden/restored instance is updated in the runtime copy.
 public class TerrainTreeFadeProxy : MonoBehaviour
 {
-    [Header("Referenties")]
     public Terrain terrain;
     public Transform player;
-    [Tooltip("Leeg = Camera.main")]
     public Camera cam;
-
-    [Header("Detectie")]
-    [Tooltip("Zelfde waarde als Height Offset in SeeThroughFade.")]
     public float heightOffset = 1f;
-    [Tooltip("Hoe ver een boom van de lijn camera-speler mag staan om alvast vervangen te worden (meters). " +
-             "Ruim nemen: de kruin is breder dan de stam.")]
+    [Tooltip("Broad-phase padding. A 3D collider-bounds test determines which trees actually need proxies.")]
     public float detectRadius = 4f;
-    [Tooltip("Hoe vaak per seconde er gecontroleerd wordt.")]
     public float checksPerSecond = 10f;
-    [Tooltip("Hoe lang een tijdelijke boom blijft staan nadat hij niet meer in de weg staat. " +
-             "Moet langer zijn dan de tijd die SeeThroughFade nodig heeft om terug te faden.")]
-    public float keepAliveSeconds = 1.0f;
-
-    [Header("Debug")]
-    [Tooltip("Lijn camera-speler, detectiezone en vervangen bomen tekenen in de Scene view (en Game view met Gizmos aan).")]
+    public float keepAliveSeconds = 1f;
+    [Min(4)] public float cellSize = 32f;
     public bool drawDebug = true;
-    Vector3 lastA, lastB;
 
-    TerrainData originalData;
-    TerrainData runtimeData;
+    TerrainData originalData, runtimeData;
     TreeInstance[] allTrees;
-    Vector3[] worldPos;
     TreePrototype[] prototypes;
-
-    class Proxy { public GameObject go; public float lastNeeded; }
-    readonly Dictionary<int, Proxy> proxies = new Dictionary<int, Proxy>();
-    readonly List<int> toRemove = new List<int>();
-    Transform proxyParent;
+    Bounds[] worldBounds;
+    bool[] eligible;
+    int[] visited;
+    int stamp;
     float nextCheck;
+    bool initialized;
+    Transform proxyParent;
+    SeeThroughFade fade;
+    Vector3 lastA, lastB;
+    class Proxy { public GameObject go; public Renderer[] renderers; public float lastNeeded; }
+    readonly Dictionary<int, Proxy> proxies = new Dictionary<int, Proxy>();
+    readonly Dictionary<int, Stack<Proxy>> pools = new Dictionary<int, Stack<Proxy>>();
+    readonly Dictionary<Vector2Int, List<int>> cells = new Dictionary<Vector2Int, List<int>>();
+    readonly List<int> toRemove = new List<int>();
+    readonly List<Material> materialScratch = new List<Material>();
 
-    void Start()
+    void OnEnable() { nextCheck = 0; }
+    void Start() { TryInitialize(); }
+    bool TryInitialize()
     {
+        if (initialized) return true;
         if (terrain == null) terrain = GetComponent<Terrain>();
-        if (terrain == null || player == null)
-        {
-            Debug.LogWarning("TerrainTreeFadeProxy: Terrain of Player ontbreekt.", this);
-            enabled = false;
-            return;
-        }
-
-        // Werk op een kopie, zodat het TerrainData-asset in de editor niet verandert.
+        if (terrain == null || player == null || terrain.terrainData == null) return false;
+        Camera camera = cam != null ? cam : Camera.main;
+        if (camera != null) fade = camera.GetComponent<SeeThroughFade>();
+        int mask = fade != null ? fade.occluderLayers.value : ~0;
         originalData = terrain.terrainData;
         runtimeData = Instantiate(originalData);
         terrain.terrainData = runtimeData;
-        var col = terrain.GetComponent<TerrainCollider>();
-        if (col != null) col.terrainData = runtimeData;
-
-        allTrees = runtimeData.treeInstances;
-        prototypes = runtimeData.treePrototypes;
-
-        Vector3 size = runtimeData.size;
-        Vector3 origin = terrain.transform.position;
-        worldPos = new Vector3[allTrees.Length];
+        var terrainCollider = terrain.GetComponent<TerrainCollider>();
+        if (terrainCollider != null) terrainCollider.terrainData = runtimeData;
+        allTrees = runtimeData.treeInstances; prototypes = runtimeData.treePrototypes;
+        worldBounds = new Bounds[allTrees.Length]; eligible = new bool[allTrees.Length]; visited = new int[allTrees.Length];
+        var localBounds = new Bounds[prototypes.Length]; var supported = new bool[prototypes.Length];
+        for (int type = 0; type < prototypes.Length; type++)
+        {
+            var prefab = prototypes[type].prefab;
+            if (prefab == null) continue;
+            bool canFade = false;
+            foreach (var renderer in prefab.GetComponentsInChildren<Renderer>(false))
+            {
+                materialScratch.Clear(); renderer.GetSharedMaterials(materialScratch);
+                foreach (var material in materialScratch) if (FadeMaterialCache.Supports(material)) { canFade = true; break; }
+                if (canFade) break;
+            }
+            if (!canFade) continue;
+            bool found = false;
+            foreach (var collider in prefab.GetComponentsInChildren<Collider>(false))
+            {
+                if (!collider.enabled || ((1 << collider.gameObject.layer) & mask) == 0) continue;
+                Bounds local;
+                if (collider is BoxCollider box) local = new Bounds(box.center, Abs(box.size));
+                else if (collider is MeshCollider mesh && mesh.sharedMesh != null) local = mesh.sharedMesh.bounds;
+                else if (collider is SphereCollider sphere) local = new Bounds(sphere.center, Vector3.one * sphere.radius * 2);
+                else if (collider is CapsuleCollider capsule)
+                {
+                    var size = Vector3.one * capsule.radius * 2; size[capsule.direction] = Mathf.Max(capsule.height, size[capsule.direction]);
+                    local = new Bounds(capsule.center, size);
+                }
+                else continue;
+                var bounds = TransformBounds(local, prefab.transform.worldToLocalMatrix * collider.transform.localToWorldMatrix);
+                if (!found) { localBounds[type] = bounds; found = true; } else localBounds[type].Encapsulate(bounds);
+            }
+            supported[type] = found;
+            if (found) pools[type] = new Stack<Proxy>();
+        }
         for (int i = 0; i < allTrees.Length; i++)
-            worldPos[i] = Vector3.Scale(allTrees[i].position, size) + origin;
-
-        // Bewust NIET onder het terrain, anders pakt SeeThroughFade via GetComponentsInChildren alles tegelijk.
+        {
+            var instance = allTrees[i];
+            if (!supported[instance.prototypeIndex]) continue;
+            eligible[i] = true;
+            var prefab = prototypes[instance.prototypeIndex].prefab;
+            var scale = Vector3.Scale(prefab.transform.localScale, new Vector3(instance.widthScale, instance.heightScale, instance.widthScale));
+            var matrix = Matrix4x4.TRS(WorldPosition(instance), Quaternion.Euler(0, instance.rotation * Mathf.Rad2Deg, 0), scale);
+            var bounds = TransformBounds(localBounds[instance.prototypeIndex], matrix); worldBounds[i] = bounds;
+            var min = Cell(bounds.min); var max = Cell(bounds.max);
+            for (int z = min.y; z <= max.y; z++) for (int x = min.x; x <= max.x; x++)
+            {
+                var key = new Vector2Int(x, z);
+                if (!cells.TryGetValue(key, out var list)) { list = new List<int>(); cells.Add(key, list); }
+                list.Add(i);
+            }
+        }
         proxyParent = new GameObject("TerrainTreeFadeProxies").transform;
+        initialized = true; return true;
     }
 
     void Update()
     {
-        if (Time.time < nextCheck) return;
+        if (!initialized && !TryInitialize()) return;
+        if (Time.time < nextCheck || player == null) return;
         nextCheck = Time.time + 1f / Mathf.Max(1f, checksPerSecond);
-
-        Camera c = cam != null ? cam : Camera.main;
-        if (c == null) return;
-
-        Vector3 a = c.transform.position;
-        Vector3 b = player.position + Vector3.up * heightOffset;
+        Camera camera = cam != null ? cam : Camera.main;
+        if (camera == null) return;
+        Vector3 a = camera.transform.position, b = player.position + Vector3.up * (fade != null ? fade.heightOffset : heightOffset);
         lastA = a; lastB = b;
-        Vector2 a2 = new Vector2(a.x, a.z);
-        Vector2 b2 = new Vector2(b.x, b.z);
-        float r2 = detectRadius * detectRadius;
-        bool changed = false;
-
-        // 1. Welke bomen staan nu (bijna) in de weg?
-        for (int i = 0; i < worldPos.Length; i++)
+        Vector3 direction = b - a; float distance = direction.magnitude;
+        if (distance < .01f) return;
+        float radius = fade != null ? Mathf.Max(0, fade.radius) : Mathf.Max(0, detectRadius);
+        float padding = Mathf.Max(radius, detectRadius);
+        Vector3 margin = new Vector3(padding, 0, padding);
+        var min = Cell(Vector3.Min(a, b) - margin); var max = Cell(Vector3.Max(a, b) + margin);
+        var ray = new Ray(a, direction / distance);
+        if (++stamp == 0) { System.Array.Clear(visited, 0, visited.Length); stamp = 1; }
+        for (int z = min.y; z <= max.y; z++) for (int x = min.x; x <= max.x; x++)
         {
-            Vector2 p = new Vector2(worldPos[i].x, worldPos[i].z);
-            if (DistSqToSegment(p, a2, b2) > r2) continue;
-
-            if (proxies.TryGetValue(i, out Proxy existing))
+            if (!cells.TryGetValue(new Vector2Int(x, z), out var candidates)) continue;
+            foreach (int i in candidates)
             {
-                existing.lastNeeded = Time.time;
-            }
-            else
-            {
-                var go = SpawnProxy(i);
-                if (go != null)
+                if (visited[i] == stamp) continue;
+                visited[i] = stamp;
+                var bounds = worldBounds[i]; bounds.Expand(radius * 2);
+                if (!bounds.IntersectRay(ray, out float hitDistance) || hitDistance > distance) continue;
+                if (proxies.TryGetValue(i, out var proxy)) proxy.lastNeeded = Time.time;
+                else
                 {
-                    proxies[i] = new Proxy { go = go, lastNeeded = Time.time };
-                    changed = true;
+                    proxy = Rent(i); proxy.lastNeeded = Time.time;
+                    var hidden = allTrees[i]; hidden.widthScale = 0; hidden.heightScale = 0;
+                    runtimeData.SetTreeInstance(i, hidden);
+                    proxy.go.SetActive(true); proxies.Add(i, proxy);
                 }
             }
         }
-
-        // 2. Tijdelijke bomen opruimen die al even niet meer in de weg staan.
+        float retention = Mathf.Max(keepAliveSeconds, fade != null && fade.fadeSpeed > 0
+            ? (1 - Mathf.Clamp01(fade.fadeAmount)) / fade.fadeSpeed + 1f / Mathf.Max(1, checksPerSecond) : 1f);
         toRemove.Clear();
-        foreach (var kv in proxies)
-            if (Time.time - kv.Value.lastNeeded > keepAliveSeconds) toRemove.Add(kv.Key);
-        foreach (int i in toRemove)
+        foreach (var pair in proxies) if (Time.time - pair.Value.lastNeeded > retention) toRemove.Add(pair.Key);
+        foreach (int index in toRemove)
         {
-            if (proxies[i].go != null) Destroy(proxies[i].go);
-            proxies.Remove(i);
-            changed = true;
+            var proxy = proxies[index];
+            if (fade != null) fade.ForgetRenderers(proxy.renderers);
+            proxy.go.SetActive(false);
+            runtimeData.SetTreeInstance(index, allTrees[index]);
+            pools[allTrees[index].prototypeIndex].Push(proxy); proxies.Remove(index);
         }
-
-        // 3. Terrain-bomen bijwerken: alles behalve de bomen die nu een tijdelijke instance hebben.
-        if (changed) RebuildTerrainTrees();
     }
 
-    GameObject SpawnProxy(int i)
+    Proxy Rent(int index)
     {
-        var inst = allTrees[i];
-        var prefab = prototypes[inst.prototypeIndex].prefab;
-        if (prefab == null) return null;
-
-        var go = Instantiate(prefab, worldPos[i],
-            Quaternion.Euler(0f, inst.rotation * Mathf.Rad2Deg, 0f), proxyParent);
-        Vector3 s = prefab.transform.localScale;
-        go.transform.localScale = new Vector3(s.x * inst.widthScale, s.y * inst.heightScale, s.z * inst.widthScale);
-        return go;
+        var instance = allTrees[index]; var prefab = prototypes[instance.prototypeIndex].prefab;
+        var pool = pools[instance.prototypeIndex];
+        Proxy proxy;
+        if (pool.Count > 0) proxy = pool.Pop();
+        else
+        {
+            var go = Instantiate(prefab, proxyParent); go.SetActive(false);
+            proxy = new Proxy { go = go, renderers = go.GetComponentsInChildren<Renderer>(true) };
+        }
+        proxy.go.transform.SetPositionAndRotation(WorldPosition(instance), Quaternion.Euler(0, instance.rotation * Mathf.Rad2Deg, 0));
+        proxy.go.transform.localScale = Vector3.Scale(prefab.transform.localScale, new Vector3(instance.widthScale, instance.heightScale, instance.widthScale));
+        return proxy;
     }
-
-    void RebuildTerrainTrees()
+    Vector3 WorldPosition(TreeInstance instance) => Vector3.Scale(instance.position, runtimeData.size) + terrain.transform.position;
+    Vector2Int Cell(Vector3 position) => new Vector2Int(Mathf.FloorToInt(position.x / Mathf.Max(4, cellSize)), Mathf.FloorToInt(position.z / Mathf.Max(4, cellSize)));
+    static Vector3 Abs(Vector3 v) => new Vector3(Mathf.Abs(v.x), Mathf.Abs(v.y), Mathf.Abs(v.z));
+    static Bounds TransformBounds(Bounds bounds, Matrix4x4 matrix)
     {
-        var list = new List<TreeInstance>(allTrees.Length);
-        for (int i = 0; i < allTrees.Length; i++)
-            if (!proxies.ContainsKey(i)) list.Add(allTrees[i]);
-        runtimeData.SetTreeInstances(list.ToArray(), false);
+        Vector3 e = bounds.extents;
+        return new Bounds(matrix.MultiplyPoint3x4(bounds.center),
+            (Abs(matrix.MultiplyVector(new Vector3(e.x, 0, 0))) + Abs(matrix.MultiplyVector(new Vector3(0, e.y, 0))) + Abs(matrix.MultiplyVector(new Vector3(0, 0, e.z)))) * 2);
     }
-
-    static float DistSqToSegment(Vector2 p, Vector2 a, Vector2 b)
-    {
-        Vector2 ab = b - a;
-        float len = ab.sqrMagnitude;
-        float t = len > 0f ? Mathf.Clamp01(Vector2.Dot(p - a, ab) / len) : 0f;
-        return (p - (a + ab * t)).sqrMagnitude;
-    }
-
     void OnDrawGizmos()
     {
-        if (!drawDebug || !Application.isPlaying || worldPos == null) return;
-
-        // Rood: de lijn van camera naar speler (waar SeeThroughFade langs kijkt)
-        Gizmos.color = Color.red;
-        Gizmos.DrawLine(lastA, lastB);
-        Gizmos.DrawWireSphere(lastB, 0.3f);
-
-        // Geel: detectiezone (detectRadius rond de lijn, op de grond)
-        Gizmos.color = Color.yellow;
-        Vector3 dir = lastB - lastA; dir.y = 0f;
-        Vector3 side = dir.sqrMagnitude > 0f ? Vector3.Cross(Vector3.up, dir.normalized) * detectRadius : Vector3.right * detectRadius;
-        Vector3 ga = new Vector3(lastA.x, lastB.y - heightOffset, lastA.z);
-        Vector3 gb = new Vector3(lastB.x, lastB.y - heightOffset, lastB.z);
-        Gizmos.DrawLine(ga + side, gb + side);
-        Gizmos.DrawLine(ga - side, gb - side);
-        Gizmos.DrawWireSphere(gb, detectRadius);
-
-        // Groen: bomen die nu tijdelijk een echte prefab zijn
-        Gizmos.color = Color.green;
-        foreach (var kv in proxies)
-        {
-            Vector3 p = worldPos[kv.Key];
-            Gizmos.DrawLine(p, p + Vector3.up * 15f);
-            Gizmos.DrawWireSphere(p, 1f);
-        }
+        if (!drawDebug || !Application.isPlaying || !initialized) return;
+        Gizmos.color = Color.yellow; Gizmos.DrawLine(lastA, lastB);
+        foreach (var pair in proxies) { Gizmos.color = Color.green; Gizmos.DrawWireSphere(pair.Value.go.transform.position, 1); }
     }
-
     void OnDisable()
     {
-        foreach (var kv in proxies)
-            if (kv.Value.go != null) Destroy(kv.Value.go);
-        proxies.Clear();
-
-        // Origineel TerrainData terugzetten.
+        foreach (var proxy in proxies.Values) if (fade != null) fade.ForgetRenderers(proxy.renderers);
+        proxies.Clear(); pools.Clear(); cells.Clear(); toRemove.Clear();
         if (terrain != null && originalData != null)
         {
             terrain.terrainData = originalData;
-            var col = terrain.GetComponent<TerrainCollider>();
-            if (col != null) col.terrainData = originalData;
+            var collider = terrain.GetComponent<TerrainCollider>(); if (collider != null) collider.terrainData = originalData;
         }
+        if (proxyParent != null) Destroy(proxyParent.gameObject);
         if (runtimeData != null) Destroy(runtimeData);
+        initialized = false; originalData = null; runtimeData = null; proxyParent = null;
+        allTrees = null; prototypes = null; worldBounds = null; eligible = null; visited = null;
     }
 }
